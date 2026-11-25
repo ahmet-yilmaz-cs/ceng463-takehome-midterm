@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from ceng463.config import SEED, SPLITS_DIR
-from ceng463.data import ADULT_CATEGORICAL, ADULT_NUMERIC, ADULT_TARGET
+from ceng463.data import ADULT_CATEGORICAL, ADULT_NUMERIC, ADULT_TARGET, load_adult
 
 PARTS = ("train", "val", "test")
 ADULT_SPLIT_FILE = SPLITS_DIR / "adult_split.csv"
@@ -59,3 +59,15 @@ def load_split(path=ADULT_SPLIT_FILE):
     """Load a saved split and return ``{part: sorted array of row ids}``."""
     table = pd.read_csv(path)
     return {p: np.sort(table.loc[table["part"] == p, "row_id"].to_numpy()) for p in PARTS}
+
+
+def load_adult_parts(include_test=False):
+    """Return ``{part: DataFrame}`` for the saved Adult split.
+
+    The test part is left out unless ``include_test=True``. It must only be
+    requested once, for the final evaluation in Q5e.
+    """
+    adult = load_adult()
+    split = load_split()
+    parts = PARTS if include_test else ("train", "val")
+    return {p: adult.loc[split[p]] for p in parts}
