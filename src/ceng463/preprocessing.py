@@ -8,6 +8,7 @@ cross-validation this is the training part of each fold.
 """
 
 import numpy as np
+from pandas.api.types import is_numeric_dtype
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -18,6 +19,7 @@ from sklearn.preprocessing import (
 
 from ceng463.data import (
     ADULT_CATEGORICAL, ADULT_NUMERIC, ADULT_POSITIVE_LABEL, ADULT_TARGET,
+    AMES_ID_COLUMNS, AMES_TARGET,
 )
 
 # Decisions from the Q1a audit: fnlwgt is a census sampling weight and
@@ -218,3 +220,44 @@ class AdultBinnedPreprocessor(TransformerMixin, BaseEstimator):
 
     def get_feature_names_out(self, input_features=None):
         return self.transformer_.get_feature_names_out()
+
+
+# --------------------------------------------------------------------------
+# Ames Housing (Q3)
+# --------------------------------------------------------------------------
+
+# MS SubClass is stored as a number but is a nominal dwelling-type code
+# (DataDocumentation.txt), so it is treated as categorical.
+AMES_NOMINAL_CODES = ["MS SubClass"]
+
+
+def ames_feature_lists(df):
+    """Return (numeric, categorical) feature names; IDs and the target are excluded."""
+    features = [c for c in df.columns if c not in AMES_ID_COLUMNS + [AMES_TARGET]]
+    numeric = [c for c in features
+               if is_numeric_dtype(df[c]) and c not in AMES_NOMINAL_CODES]
+    categorical = [c for c in features if c not in numeric]
+    return numeric, categorical
+
+
+def ames_X_y(df, numeric, categorical):
+    """Model inputs and the sale price in dollars."""
+    X = df[numeric + categorical].copy()
+    X[AMES_NOMINAL_CODES] = X[AMES_NOMINAL_CODES].astype(str)
+    return X, df[AMES_TARGET]
+
+
+def make_ames_preprocessor(numeric, categorical, scale=True):
+    """Median imputation (+ missing indicators) and optional scaling for numeric
+    features; "Missing" category and one-hot encoding (unknown categories ->
+    all zeros) for categorical features. Fitted on training data only."""
+    numeric_steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]
+    if scale:
+        numeric_steps.append(("scale", StandardScaler()))
+    return ColumnTransformer([
+        ("num", Pipeline(numeric_steps), numeric),
+        ("cat", Pipeline([
+            ("impute", _categorical_imputer("category")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+        ]), categorical),
+    ])

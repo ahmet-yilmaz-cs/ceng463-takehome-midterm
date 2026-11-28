@@ -10,10 +10,11 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from ceng463.config import SEED, SPLITS_DIR
-from ceng463.data import ADULT_CATEGORICAL, ADULT_NUMERIC, ADULT_TARGET, load_adult
+from ceng463.data import ADULT_CATEGORICAL, ADULT_NUMERIC, ADULT_TARGET, load_adult, load_ames
 
 PARTS = ("train", "val", "test")
 ADULT_SPLIT_FILE = SPLITS_DIR / "adult_split.csv"
+AMES_SPLIT_FILE = SPLITS_DIR / "ames_split.csv"
 
 
 def drop_exact_duplicates(df):
@@ -29,10 +30,15 @@ def three_way_split(index, y, sizes=(0.6, 0.2, 0.2), stratify=True, seed=SEED):
 
     Done in two steps: first test is separated, then the remainder is split
     into train and validation. With ``stratify=True`` both steps preserve the
-    class proportions of ``y``.
+    class proportions of ``y``; ``y`` is only needed for stratification and
+    may be ``None`` otherwise (e.g. for a continuous target).
     """
     train_size, val_size, test_size = sizes
     index = np.asarray(index)
+    if y is None:
+        if stratify:
+            raise ValueError("stratify=True needs y")
+        y = np.zeros(len(index))
     y = np.asarray(y)
 
     rest_idx, test_idx, rest_y, _ = train_test_split(
@@ -71,3 +77,11 @@ def load_adult_parts(include_test=False):
     split = load_split()
     parts = PARTS if include_test else ("train", "val")
     return {p: adult.loc[split[p]] for p in parts}
+
+
+def load_ames_parts(include_test=False):
+    """Return ``{part: DataFrame}`` for the saved Ames split (test only if asked)."""
+    ames = load_ames()
+    split = load_split(AMES_SPLIT_FILE)
+    parts = PARTS if include_test else ("train", "val")
+    return {p: ames.loc[split[p]] for p in parts}
