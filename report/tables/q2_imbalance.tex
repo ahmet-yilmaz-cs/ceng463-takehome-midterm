@@ -1,0 +1,15 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+model & imbalance handling & \makecell[br]{cv \\ macro f1} & \makecell[br]{val \\ macro f1} & \makecell[br]{val \\ accuracy} & \makecell[br]{val recall \\ >50K} & \makecell[br]{val precision \\ >50K} & \makecell[br]{val recall \\ <=50K} \\
+\midrule
+Logistic Regression & none & 0.7808 & 0.7838 & 0.8526 & 0.6023 & 0.7343 & 0.9314 \\
+Logistic Regression & random oversampling & 0.7715 & 0.7698 & 0.8067 & 0.8489 & 0.5640 & 0.7935 \\
+Logistic Regression & class weights & 0.7713 & 0.7717 & 0.8088 & 0.8480 & 0.5673 & 0.7964 \\
+Categorical NB & none & 0.7975 & 0.7966 & 0.8378 & 0.8099 & 0.6242 & 0.8465 \\
+Categorical NB & random oversampling & 0.7698 & 0.7723 & 0.8054 & 0.8857 & 0.5590 & 0.7801 \\
+k-NN & none & 0.7846 & 0.7934 & 0.8570 & 0.6306 & 0.7347 & 0.9283 \\
+k-NN & random oversampling & 0.7613 & 0.7666 & 0.8080 & 0.8082 & 0.5697 & 0.8079 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

@@ -1,0 +1,16 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+model & class & precision & recall & f1 & support & pred <=50K & pred >50K \\
+\midrule
+Dummy (majority class) & <=50K & 0.7606 & 1.0000 & 0.8640 & 7422 & 7422 & 0 \\
+Dummy (majority class) & >50K & 0.0000 & 0.0000 & 0.0000 & 2336 & 2336 & 0 \\
+Logistic Regression & <=50K & 0.8815 & 0.9314 & 0.9058 & 7422 & 6913 & 509 \\
+Logistic Regression & >50K & 0.7343 & 0.6023 & 0.6618 & 2336 & 929 & 1407 \\
+Categorical NB & <=50K & 0.9340 & 0.8465 & 0.8881 & 7422 & 6283 & 1139 \\
+Categorical NB & >50K & 0.6242 & 0.8099 & 0.7050 & 2336 & 444 & 1892 \\
+k-NN & <=50K & 0.8887 & 0.9283 & 0.9081 & 7422 & 6890 & 532 \\
+k-NN & >50K & 0.7347 & 0.6306 & 0.6786 & 2336 & 863 & 1473 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

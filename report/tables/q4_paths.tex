@@ -1,0 +1,16 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{r>{\raggedright\arraybackslash}p{5.8cm}lrrrr}
+\toprule
+leaf & rule & predicted & train rows & \makecell[br]{train \\ share >50K} & val rows & \makecell[br]{val share \\ >50K} \\
+\midrule
+3 & marital\_status != Married-civ-spouse AND capital\_gain <= 7055.5 AND education\_num <= 13.5 & <=50K & 14684 & 0.038 & 4955 & 0.035 \\
+10 & marital\_status == Married-civ-spouse AND education\_num <= 12.5 AND capital\_gain <= 5095.5 & <=50K & 9060 & 0.298 & 2934 & 0.306 \\
+13 & marital\_status == Married-civ-spouse AND education\_num > 12.5 AND capital\_gain <= 5095.5 & >50K & 3382 & 0.666 & 1095 & 0.659 \\
+4 & marital\_status != Married-civ-spouse AND capital\_gain <= 7055.5 AND education\_num > 13.5 & <=50K & 838 & 0.254 & 297 & 0.246 \\
+14 & marital\_status == Married-civ-spouse AND education\_num > 12.5 AND capital\_gain > 5095.5 & >50K & 585 & 0.997 & 219 & 0.995 \\
+11 & marital\_status == Married-civ-spouse AND education\_num <= 12.5 AND capital\_gain > 5095.5 & >50K & 455 & 0.982 & 164 & 0.982 \\
+7 & marital\_status != Married-civ-spouse AND capital\_gain > 7055.5 AND age > 20.5 & >50K & 267 & 0.966 & 93 & 0.978 \\
+6 & marital\_status != Married-civ-spouse AND capital\_gain > 7055.5 AND age <= 20.5 & <=50K & 3 & 0.000 & 1 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

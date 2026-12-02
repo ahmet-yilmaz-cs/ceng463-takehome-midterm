@@ -1,0 +1,20 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2cm}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{4cm}}
+\toprule
+category & check & finding & proposed handling \\
+\midrule
+Missing values & workclass, occupation, native\_country contain '?' & 3620 rows (7.4\%); workclass 2799, occupation 2809, native\_country 857 & Impute inside the pipeline, fitted on training folds only \\
+Missing values & workclass=Never-worked rows & 10 rows, occupation missing in all of them & Same imputation; noted as structurally missing \\
+Duplicates & Exact duplicate rows (features + label) & 52 extra copies of 49 rows; 23 adult.test rows also appear in adult.data; adult.names reports 6 & Drop extra copies before splitting \\
+Duplicates & Same features, different label (training part) & 0 groups (0 rows) & None in training part; no action \\
+Anomalous values & capital\_gain == 99999 & 244 rows; next largest value 41310; positive rate 100\% in training part & Keep; reported as a likely top-coded value \\
+Anomalous values & hours\_per\_week == 99 & 137 rows & Keep \\
+Problematic predictor & education vs. education\_num & 16 distinct pairs = one-to-one mapping & Use education\_num only (drop education) \\
+Problematic predictor & fnlwgt & Census sampling weight, not a personal attribute; corr. with label -0.011 (training part) & Drop \\
+Problematic predictor & relationship vs. sex & Husband: 1 Female of 19716; Wife: 3 Male of 2331 & Keep both; noted as redundant \\
+Problematic predictor & native\_country & 89.7\% United-States; 9 categories with < 30 rows & Keep; one-hot with handle\_unknown='ignore' \\
+Problematic predictor & race, sex (sensitive attributes) & Positive-class rate (training part): Female 10.6\%, Male 30.5\%; race groups 12.1-26.6\% & Keep as features; discussed as a fairness limitation \\
+Not a feature & source\_file & Audit-only column added by the loader & Excluded \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

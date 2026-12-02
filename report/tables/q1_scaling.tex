@@ -1,0 +1,14 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrr}
+\toprule
+model & \makecell[br]{numeric \\ scaling} & \makecell[br]{cv macro \\ f1 mean} & \makecell[br]{cv macro \\ f1 std} & \makecell[br]{folds not \\ converged} \\
+\midrule
+Logistic Regression & True & 0.7805 & 0.0036 & 0 \\
+Logistic Regression & False & 0.7805 & 0.0033 & 5 \\
+k-NN (k=5) & True & 0.7623 & 0.0068 & 0 \\
+k-NN (k=5) & False & 0.7794 & 0.0025 & 0 \\
+Decision Tree & True & 0.7430 & 0.0035 & 0 \\
+Decision Tree & False & 0.7432 & 0.0039 & 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

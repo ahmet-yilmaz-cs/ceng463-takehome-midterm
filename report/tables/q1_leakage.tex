@@ -1,0 +1,13 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrr}
+\toprule
+experiment & procedure & \makecell[br]{cv macro \\ f1 mean} & \makecell[br]{cv macro \\ f1 std} & \makecell[br]{val \\ macro f1} \\
+\midrule
+1: scaling + SelectKBest & VALID: fitted inside each training fold & 0.7694 & 0.0058 & -- \\
+1: scaling + SelectKBest & INVALID: fitted on all training rows first & 0.7691 & 0.0056 & -- \\
+2: target-derived feature & no key feature (reference) & 0.7805 & 0.0036 & 0.7838 \\
+2: target-derived feature & VALID: TargetEncoder in pipeline & 0.7784 & 0.0028 & 0.7834 \\
+2: target-derived feature & INVALID: key mean from all rows & 0.8997 & 0.0028 & 0.8938 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

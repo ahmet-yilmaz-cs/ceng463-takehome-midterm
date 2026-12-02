@@ -1,0 +1,15 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+model & \makecell[br]{cv \\ macro f1} & \makecell[br]{val \\ macro f1} & \makecell[br]{test \\ macro f1} & \makecell[br]{test \\ ci low} & \makecell[br]{test \\ ci high} & \makecell[br]{test \\ accuracy} & \makecell[br]{test \\ roc auc} & \makecell[br]{test \\ pr auc} & \makecell[br]{test \\ minus val} \\
+\midrule
+Gradient Boosting & 0.8133 & 0.8157 & 0.8254 & 0.8161 & 0.8346 & 0.8788 & 0.9320 & 0.8396 & 0.0097 \\
+AdaBoost & 0.7981 & 0.8042 & 0.8041 & 0.7945 & 0.8137 & 0.8654 & 0.9216 & 0.8120 & -0.0000 \\
+Categorical NB & 0.7975 & 0.7966 & 0.7995 & 0.7908 & 0.8083 & 0.8397 & 0.9238 & 0.8210 & 0.0029 \\
+Random Forest & 0.7973 & 0.7992 & 0.8157 & 0.8063 & 0.8250 & 0.8731 & 0.9212 & 0.8204 & 0.0164 \\
+Decision Tree & 0.7901 & 0.7987 & 0.8080 & 0.7986 & 0.8175 & 0.8627 & 0.9091 & 0.7936 & 0.0093 \\
+k-NN & 0.7846 & 0.7934 & 0.7918 & 0.7821 & 0.8015 & 0.8555 & 0.9060 & 0.7777 & -0.0016 \\
+Logistic Regression (selected) & 0.7808 & 0.7838 & 0.7902 & 0.7804 & 0.8003 & 0.8556 & 0.9090 & 0.7729 & 0.0064 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

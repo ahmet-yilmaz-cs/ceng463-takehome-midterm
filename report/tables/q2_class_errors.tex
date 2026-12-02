@@ -1,0 +1,12 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrr}
+\toprule
+model & accuracy & \makecell[br]{missed \\ >50K (FN)} & \makecell[br]{missed \\ >50K rate} & \makecell[br]{false \\ >50K (FP)} & \makecell[br]{false \\ >50K rate} \\
+\midrule
+Dummy (majority class) & 0.7606 & 2336 & 1.0000 & 0 & 0.0000 \\
+Logistic Regression & 0.8526 & 929 & 0.3977 & 509 & 0.0686 \\
+Categorical NB & 0.8378 & 444 & 0.1901 & 1139 & 0.1535 \\
+k-NN & 0.8570 & 863 & 0.3694 & 532 & 0.0717 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

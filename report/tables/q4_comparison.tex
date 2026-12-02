@@ -1,0 +1,13 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+model & \makecell[br]{cv \\ macro f1} & \makecell[br]{cv macro \\ f1 std} & \makecell[br]{train \\ macro f1} & \makecell[br]{val \\ macro f1} & \makecell[br]{val \\ accuracy} & \makecell[br]{val \\ roc auc} & val pr auc & \makecell[br]{fit \\ seconds} & \makecell[br]{predict \\ seconds} \\
+\midrule
+Decision Tree & 0.7901 & 0.0034 & 0.8143 & 0.7987 & 0.8560 & 0.9053 & 0.7820 & 0.12 & 0.008 \\
+Random Forest & 0.7973 & 0.0051 & 0.8696 & 0.7992 & 0.8626 & 0.9171 & 0.8099 & 5.12 & 0.104 \\
+AdaBoost & 0.7981 & 0.0034 & 0.8017 & 0.8042 & 0.8667 & 0.9192 & 0.8088 & 14.13 & 0.439 \\
+Gradient Boosting & 0.8133 & 0.0052 & 0.8338 & 0.8157 & 0.8731 & 0.9285 & 0.8305 & 32.26 & 0.064 \\
+Categorical NB (Q2 reference) & 0.7975 & 0.0013 & 0.8004 & 0.7966 & 0.8378 & 0.9205 & 0.8168 & 0.05 & 0.009 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

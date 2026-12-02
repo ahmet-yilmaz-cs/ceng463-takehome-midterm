@@ -1,0 +1,18 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{5.5cm}rl}
+\toprule
+model & hyperparameter & values & \makecell[br]{candidates \\ for model} & selected \\
+\midrule
+Dummy (majority class) & (none) & - & 1 & -- \\
+Logistic Regression & C & [0.001, 0.01, 0.1, 1, 10, 100] & 12 & 10 \\
+Logistic Regression & class\_weight & [None, 'balanced'] & 12 & None \\
+Gaussian NB & var\_smoothing & [1e-09, 1e-07, 1e-05, 0.001, 0.01, 0.1, 0.3, 1.0] & 16 & 0.3 \\
+Gaussian NB & numeric & ['standard', 'log\_standard'] & 16 & standard \\
+Categorical NB & alpha & [0.001, 0.01, 0.1, 0.5, 1.0, 2.0, 5.0] & 49 & 0.001 \\
+Categorical NB & n\_bins & [5, 10, 20, 30, 50, 100, None] & 49 & None \\
+k-NN & n\_neighbors & [5, 15, 25, 51, 101] & 30 & 15 \\
+k-NN & weights & ['uniform', 'distance'] & 30 & uniform \\
+k-NN & numeric & ['none', 'standard', 'log\_standard'] & 30 & none \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

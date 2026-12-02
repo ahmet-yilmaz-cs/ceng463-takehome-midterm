@@ -1,0 +1,14 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrr}
+\toprule
+model A & model B & \makecell[br]{observed \\ diff} & ci low & ci high & \makecell[br]{share A \\ better} \\
+\midrule
+Gradient Boosting & AdaBoost & 0.0115 & 0.0059 & 0.0170 & 0.9995 \\
+Gradient Boosting & Categorical NB & 0.0191 & 0.0106 & 0.0285 & 1.0000 \\
+Gradient Boosting & Random Forest & 0.0164 & 0.0103 & 0.0227 & 1.0000 \\
+Gradient Boosting & Decision Tree & 0.0170 & 0.0095 & 0.0241 & 1.0000 \\
+Gradient Boosting & k-NN & 0.0223 & 0.0142 & 0.0302 & 1.0000 \\
+Gradient Boosting & Logistic Regression & 0.0319 & 0.0248 & 0.0389 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

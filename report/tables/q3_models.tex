@@ -1,0 +1,13 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrlrrr}
+\toprule
+model & cv rmse & \makecell[br]{cv rmse \\ std} & cv mae & cv r2 & \makecell[br]{train \\ folds rmse} & selected & val mae & val rmse & val r2 \\
+\midrule
+Dummy (mean) & 75,901 & 3,390 & 56,296 & -0.002 & 75,946 &  & 59,382 & 80,124 & -0.000 \\
+OLS & 38,822 & 31,245 & 15,948 & 0.575 & 15,095 &  & 15,001 & 23,920 & 0.911 \\
+Ridge & 20,041 & 1,557 & 13,627 & 0.930 & 16,993 & alpha = 31.62 & 14,008 & 22,159 & 0.924 \\
+Lasso & 20,203 & 1,567 & 13,525 & 0.929 & 16,641 & alpha = 0.0003162 & 13,865 & 22,111 & 0.924 \\
+Random Forest & 25,392 & 2,383 & 16,356 & 0.888 & 9,841 &  & 17,157 & 26,932 & 0.887 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

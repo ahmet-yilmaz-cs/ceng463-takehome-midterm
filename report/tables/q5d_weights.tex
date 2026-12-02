@@ -1,0 +1,13 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{10.5cm}r}
+\toprule
+criterion & measured as & weight \\
+\midrule
+performance & Q5a mean 5-fold CV Macro-F1 on the training part & 0.35 \\
+robustness & Q5b mean validation Macro-F1 over the three corrupted severities divided by the clean validation Macro-F1 & 0.20 \\
+interpretability & fixed score 1-5 (INTERPRETABILITY below) & 0.25 \\
+cost & log10 of (training time on the training part + prediction time on the validation part), seconds, one CPU core & 0.10 \\
+complexity & fixed implementation simplicity score 1-5, 5 = simplest (COMPLEXITY below) & 0.10 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

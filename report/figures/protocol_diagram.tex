@@ -1,0 +1,47 @@
+% Experimental protocol diagram (Q1e). Included by sections/02_data_audit.tex.
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+              text width=4.0cm, inner sep=4pt, minimum height=11mm},
+  data/.style={box, fill=blue!7, draw=blue!50!black},
+  proc/.style={box, fill=gray!10},
+  test/.style={box, fill=red!8, draw=red!60!black, very thick},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\scriptsize\itshape, align=left},
+]
+% Row 1: Adult preparation
+\node[data] (raw)   at (0,0)     {Adult raw files (UCI)\\48{,}842 rows};
+\node[proc] (dedup) at (5.2,0)   {Remove 52 exact duplicate copies\\48{,}790 rows};
+\node[proc] (split) at (10.4,0)  {Stratified 60/20/20 split\\seed 42, indices saved};
+% Row 2: parts
+\node[data] (train) at (0,-2)    {Training part\\29{,}274 rows};
+\node[data] (val)   at (5.2,-2)  {Validation part\\9{,}758 rows};
+\node[test] (test)  at (10.4,-2) {Test part\\9{,}758 rows\\untouched until Q5e};
+% Row 3: use of the parts
+\node[proc] (cv)    at (0,-4.2)  {5-fold stratified CV\\preprocessing fitted\\in each fold\\tuning: Q2, Q4 (Macro-F1)};
+\node[proc] (diag)  at (5.2,-4.2){Diagnostics only, no tuning\\Q2c--e, Q4e, Q5b, Q5c};
+% Row 4: freezing and final evaluation
+\node[proc] (frozen) at (0,-6.4)   {Frozen hyperparameters\\7 candidates (Q2, Q4)};
+\node[proc] (rule)   at (5.2,-6.4) {Q5 selection protocol\\committed before Q5b--e\\Q5a CV + Q5d criteria};
+\node[test] (final)  at (10.4,-6.4){Q5e: one evaluation of\\all frozen candidates\\selected model reported};
+
+\draw[arr] (raw) -- (dedup);
+\draw[arr] (dedup) -- (split);
+\draw[arr] (split.south) -- ++(0,-0.45) -| (train.north);
+\draw[arr] (split.south) -- ++(0,-0.45) -| (val.north);
+\draw[arr] (split) -- (test);
+\draw[arr] (train) -- (cv);
+\draw[arr] (val) -- (diag);
+\draw[arr] (cv) -- (frozen);
+\draw[arr] (frozen) -- (rule);
+\draw[arr] (diag) -- (rule);
+\draw[arr] (rule) -- (final);
+\draw[arr] (test) -- node[lab, right] {opened once} (final);
+
+% Ames (Q3), separate dataset
+\node[data] (ames)  at (0,-8.9)    {Ames raw file (De Cock)\\2{,}930 houses};
+\node[proc] (amesd) at (5.2,-8.9)  {Remove 5 houses with\\Gr Liv Area $>$ 4000 sq ft\\(documented, label-free rule)};
+\node[proc] (amess) at (10.4,-8.9) {Random 60/20/20 split, seed 42\\1{,}755 / 585 / 585\\CV for tuning,\\validation for Q3c--e};
+\draw[arr] (ames) -- (amesd);
+\draw[arr] (amesd) -- (amess);
+\node[lab, anchor=south west] at ($(ames.north west)+(0,0.05)$) {Q3 (regression):};
+\end{tikzpicture}

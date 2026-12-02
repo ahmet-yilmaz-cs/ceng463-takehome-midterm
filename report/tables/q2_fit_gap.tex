@@ -1,0 +1,13 @@
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrr}
+\toprule
+model & \makecell[br]{train folds \\ macro f1} & \makecell[br]{held out \\ folds macro f1} & gap & \makecell[br]{held \\ out std} \\
+\midrule
+Categorical NB & 0.8005 & 0.7975 & 0.0030 & 0.0013 \\
+k-NN & 0.8109 & 0.7846 & 0.0263 & 0.0028 \\
+Logistic Regression & 0.7818 & 0.7808 & 0.0009 & 0.0034 \\
+Gaussian NB & 0.7640 & 0.7641 & -0.0001 & 0.0046 \\
+Dummy (majority class) & 0.4320 & 0.4320 & -0.0000 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
