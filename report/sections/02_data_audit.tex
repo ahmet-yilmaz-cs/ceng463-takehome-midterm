@@ -1,0 +1,130 @@
+\section{Data Audit, Preprocessing, and Leakage Controls}\label{sec:data}
+
+\subsection{Adult audit \q{Q1a, Q1e}}\label{sec:data-audit}
+The audit was done in two stages. Checks that do not use the label distribution (missing values, value ranges, redundant columns, and duplicates, which use the label only to test equality) were run on all 48{,}842 rows. After the split, every statistic involving the label was computed on the training part only, so that the validation and test parts could not influence a preprocessing decision. \Cref{tab:q1-audit} lists each finding and its decision; the main points are:
+\begin{itemize}
+\item \textbf{Duplicates.} There are 52 exact duplicate copies of 49 distinct rows, and 23 of them occur in both \texttt{adult.data} and \texttt{adult.test}. The documentation mentions only six duplicate or conflicting records, which understates the problem: the official train and test files already overlap. Duplicates were removed before splitting; otherwise the same record could appear in training and evaluation data and inflate the scores. 48{,}790 rows remain.
+\item \textbf{Conflicting labels.} Five groups (10 rows) have identical features but different labels. This is label noise that cannot be corrected, and no group has two members in the training part, so no action was needed.
+\item \textbf{Missing values.} Missingness is informative: in the training part the \texttt{>50K} rate is 9.4\% when \texttt{workclass} or \texttt{occupation} is missing and 24.8\% otherwise, and people with \texttt{workclass} = Never-worked always have a missing occupation (structural missingness). Imputing the most frequent value would erase this signal, so ``Missing'' is kept as a category of its own.
+\item \textbf{Boundary values.} \texttt{capital\_gain} = 99{,}999 is separated from the next value (41{,}310) by a large gap, which is consistent with top-coding. All 141 such training rows are \texttt{>50K}, so the value carries real signal and was kept. The spikes at \texttt{age} = 90 (54 deduplicated rows, against 17 for ages 85--89 together) and \texttt{hours\_per\_week} = 99 (137 rows, against 2 and 14 for 97 and 98) look like top-codes (``90 or older'', ``99 or more''). Some of the 99s are probably not real values: their \texttt{>50K} rate in the training part is 21.6\%, against 41.0\% for 60--98 hours. Both values concern few rows (0.1\% and 0.3\%) and were kept (\cref{fig:q1-anomalies}).
+\item \textbf{fnlwgt} is a sampling weight of the Current Population Survey, comparable only within a state, and is practically uncorrelated with the label ($-0.011$ on the training part). It describes the survey design rather than the person and was dropped. A later check on the training part supports this: adding \texttt{fnlwgt} to the frozen candidates of Q5 changes their CV Macro-F1 by $-0.001$ to $+0.002$ for LR, the tree and the ensembles, and lowers it sharply for Categorical NB ($-0.047$, because near-unique values become unseen categories) and for the unscaled $k$-NN ($-0.18$, because \texttt{fnlwgt} dominates the distances).
+\item \textbf{education vs.\ education\_num.} The two columns are in one-to-one correspondence; \texttt{education} was dropped and the ordinal \texttt{education\_num} kept. Note that \texttt{education\_num} is a rank, not years of schooling.
+\item \textbf{Sensitive and redundant attributes.} The \texttt{relationship} categories Husband and Wife almost determine \texttt{sex}, and the \texttt{>50K} rate is 10.6\% for women and 30.5\% for men. \texttt{relationship} was kept nevertheless, because it also encodes the household role (for example Own-child); its overlap with \texttt{marital\_status} and \texttt{sex} is discussed in Q2e and Q4e. \texttt{race} and \texttt{sex} were kept because the task is purely predictive, but the models may therefore reproduce historical disparities; this is recorded as a limitation (\cref{sec:limitations}).
+\item \textbf{Unseen category.} The country Holand-Netherlands occurs only in the validation part, a real case of a category the pipeline never sees during training.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Dataset audit table for Adult (label-based entries computed on the training part).}\label{tab:q1-audit}
+\inputtable{q1_audit}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includefigure[0.9\linewidth]{q1_numeric_anomalies}
+\caption{Numeric features of Adult: distributions and boundary values (all rows, no labels).}\label{fig:q1-anomalies}
+\end{figure}
+
+\subsection{Partitions: stratified vs.\ random sampling \q{Q1b}}\label{sec:data-split}
+The 48{,}790 deduplicated rows were split once into training (60\%, 29{,}274 rows), validation (20\%, 9{,}758) and test (20\%, 9{,}758) parts, stratified by the label with seed 42. The indices are stored in \texttt{data/splits/adult\_split.csv} and reused by Q2, Q4 and Q5, so all questions see exactly the same partitions. Each part has one role: the training part is used for fitting and for 5-fold cross-validation, the validation part for diagnostics and for comparing already tuned models, and the test part for a single final evaluation. With 29k training rows, each held-out fold still contains about 5{,}900 rows, enough for a stable Macro-F1. We also repeated Q1c--d with 10 folds: all means changed by at most 0.002 and the conclusions were identical, while the runtime doubled, so 5 folds were kept.
+
+To compare sampling strategies, the split was repeated 100 times with stratified and with simple random sampling, and we measured how far the \texttt{>50K} share of each part deviates from that of the full data (\cref{tab:q1-split,fig:q1-split}). Random sampling moves the share of the validation and test parts by about 0.33 percentage points on average (at most 1.26 pp; 0.14 pp for the larger training part), whereas stratified sampling keeps the share within 0.002 pp. At this sample size random sampling is therefore acceptable, but the deviation grows quickly as the sample shrinks (\cref{tab:q1-size}): with 200 rows, random splits deviate by up to 24 pp while stratified splits stay within 1.5 pp. Random splitting thus fails on small datasets or rare classes, where a part may contain very few positives and the estimated scores become unstable. Stratification only balances the label, however. It does not help when rows are dependent (repeated records of the same person, members of one household, or a time order); then a group- or time-based split is required. Neither approach can repair a split in which the evaluation data come from a different distribution than future data.
+
+\begin{table}[H]
+\centering\small
+\caption{Absolute deviation (percentage points) of each part's \texttt{>50K} share from the full data over 100 repeated splits.}\label{tab:q1-split}
+\inputtable{q1_split_deviation}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includefigure[0.8\linewidth]{q1_split_deviation}
+\caption{Deviation of the \texttt{>50K} share from the full data, stratified vs.\ random sampling.}\label{fig:q1-split}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Subsamples of different size: mean and maximum over 100 splits of the largest absolute class-share deviation among the three parts (percentage points). The full-data row differs from \cref{tab:q1-split}, which reports each part separately, because each split contributes only its worst part and because these 100 splits are drawn independently of those in \cref{tab:q1-split}.}\label{tab:q1-size}
+\inputtable{q1_sample_size}
+\end{table}
+
+\subsection{Leakage-safe preprocessing \q{Q1c}}\label{sec:data-pipeline}
+All preprocessing is part of a scikit-learn \texttt{Pipeline} \citep{pedregosa2011sklearn}, so imputers, scalers and encoders are fitted only on the training part, or on the training folds inside cross-validation, and are then applied unchanged to the held-out data. Numeric features are imputed with the training median. Missing categorical values become a separate ``Missing'' category, and categories are one-hot encoded with unknown levels ignored, which handles Holand-Netherlands. Keeping ``Missing'' as a category and imputing the most frequent value gave practically the same CV score (0.7805 vs.\ 0.7797), and the former keeps the informative missingness described above.
+
+The remaining transformations depend on the model family (\cref{tab:q1-families}). Models based on gradients or distances need comparable feature scales: without scaling, logistic regression did not converge in any of the five folds (\cref{tab:q1-scaling}). Trees split on thresholds of one feature at a time and are invariant to monotone transformations, so scaling had practically no effect on them (0.7430 vs.\ 0.7432). $k$-NN gave a surprising result: unscaled $k$-NN scored 0.7794 against 0.7623 with standard scaling. Without scaling, \texttt{capital\_gain} (range 0--99{,}999) dominates the Euclidean distance, and because \texttt{capital\_gain} is highly predictive, this happens to help. The scaling of $k$-NN was therefore not fixed in Q1 but added to its Q2 grid (none, standard, log + standard). Categorical naive Bayes needs discrete inputs and has its own preprocessor that either bins the numeric features or treats every distinct value as a category.
+
+\begin{table}[H]
+\centering\small
+\caption{Preprocessing used by each model family.}\label{tab:q1-families}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}@{}}
+\toprule
+Model family & Numeric features & Categorical features \\
+\midrule
+Logistic Regression & median imputation, standard scaling & ``Missing'' category + one-hot (unknown categories ignored) \\
+$k$-Nearest Neighbors & median imputation; no scaling / standard / log + standard compared in Q2 & ``Missing'' category + one-hot (unknown categories ignored) \\
+Gaussian Naive Bayes & median imputation; standard or log + standard (Q2) & ``Missing'' category + one-hot (unknown categories ignored) \\
+Categorical Naive Bayes & median imputation, then binned or each value its own category (Q2) & ``Missing'' category, integer codes; unseen values handled \\
+Decision Tree, Random Forest, AdaBoost, Gradient Boosting & median imputation, no scaling & ``Missing'' category + one-hot (unknown categories ignored) \\
+Dummy baseline & not used & not used \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Effect of numeric scaling on 5-fold CV Macro-F1 (default hyperparameters, training part).}\label{tab:q1-scaling}
+\inputtable{q1_scaling}
+\end{table}
+
+\subsection{Controlled leakage demonstration \q{Q1d}}\label{sec:data-leakage}
+\Cref{tab:q1-leakage} compares the correct pipeline with two deliberately invalid procedures, evaluated with the same 5-fold CV and, for the second procedure, also on the validation part (for the first, fitting on the training part is the valid procedure, so both would give the same validation score). In the first, \texttt{StandardScaler} and \texttt{SelectKBest} ($k = 20$) were fitted on all training rows before cross-validation, so each held-out fold influenced which features were kept. Here the effect was negligible: 0.7691 against 0.7694 for the valid pipeline, with per-fold differences within $\pm 0.0008$. With 29k rows and 90 columns after encoding, the feature scores computed with or without one fold are almost identical, so very little information leaks. The procedure is nevertheless invalid; the result only shows that leakage does not always produce a visible gain, which is exactly why it cannot be detected by looking at the scores.
+
+The second procedure adds a target-derived feature: the \texttt{>50K} rate of each combination of \texttt{age}, \texttt{education\_num}, \texttt{occupation} and \texttt{hours\_per\_week}, computed on all rows including the held-out ones. The training part contains 15{,}151 such keys, and 37.4\% of the training rows have a key that occurs only once, so for these rows the feature is simply the row's own label. CV Macro-F1 jumped from 0.7805 to 0.8997 and validation Macro-F1 from 0.7838 to 0.8938. The same idea implemented correctly, a \texttt{TargetEncoder} inside the pipeline with internal cross-fitting, gives 0.7784 / 0.7834, slightly below the reference. The gain of about 0.12 is therefore not learned structure but the label leaking into the inputs. It would disappear on new data, where the label is unknown at prediction time \citep{kaufman2012leakage}.
+
+\begin{table}[H]
+\centering\small
+\caption{Controlled leakage demonstration. Rows marked INVALID are deliberately wrong and are used only to show the effect.}\label{tab:q1-leakage}
+\inputtable{q1_leakage}
+\end{table}
+
+\subsection{Experimental protocol and failure modes \q{Q1e}}\label{sec:data-protocol}
+\Cref{fig:protocol} summarises the protocol shared by all questions.
+
+\begin{figure}[H]
+\centering
+\input{figures/protocol_diagram}
+\caption{Experimental protocol. Blue: data parts; grey: procedures; red: the test part, opened once in Q5e.}\label{fig:protocol}
+\end{figure}
+
+The protocol has three layers: the training part for fitting and tuning by cross-validation, the validation part for diagnostics, and the test part, which stays locked until the selection rule of Q5 is fixed. The following failure modes would make results invalid even though the code runs without errors; \cref{tab:q1-failure} lists the evidence collected for each.
+\begin{enumerate}
+\item \textbf{Overlap between training and evaluation data.} Using the official train/test files as given would place 23 identical records on both sides, so a model could be rewarded for memorising them. Removing duplicates before splitting prevents this.
+\item \textbf{Target leakage.} A feature built from labels of rows that are later evaluated raised CV Macro-F1 to 0.900, against 0.781 without the feature and 0.778 when the same feature was computed correctly inside the pipeline (\cref{sec:data-leakage}). Every label-dependent transformation must therefore be fitted inside the pipeline.
+\item \textbf{Preprocessing or selection fitted outside the cross-validation loop.} Its effect here was only $-0.0003$. This is what makes it dangerous: the error is silent and may matter much more on smaller or wider datasets.
+\item \textbf{Unrepresentative splits.} On small samples, a random split can shift the class share of a part by up to 24 pp, which distorts every metric computed on it. Stratification prevents this for the label.
+\item \textbf{Treating split noise as an improvement.} Re-splitting the training and validation rows 20 times with default models moves the Macro-F1 of a single model over a range of 0.0162 for LR, 0.0170 for $k$-NN and 0.0145 for the decision tree (\cref{tab:q1-seed}). Small differences between two models are therefore unstable: the two missing-value strategies differ by only 0.0008 in CV, so a single split could rank them either way. A comparison based on one split can thus declare a winner that is only noise. This motivates shared fixed folds, reporting fold-to-fold variation (Q5a) and paired bootstrap intervals (Q5c). Larger differences are stable: LR beat $k$-NN under all 20 seeds.
+\item \textbf{Unhandled inputs.} A category seen only at prediction time (Holand-Netherlands) makes an encoder that does not ignore unknown levels fail at prediction time, and unscaled inputs left logistic regression unconverged in 5/5 folds. The second case is the more dangerous one: the code still outputs numbers, but they come from a model that was not the intended one.
+\end{enumerate}
+
+\begin{table}[H]
+\centering\small
+\caption{Evidence for failure modes collected in Q1.}\label{tab:q1-failure}
+\inputtable{q1_failure_evidence}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Macro-F1 of default models over 20 different train/evaluation splits of the training + validation rows (75/25).}\label{tab:q1-seed}
+\inputtable{q1_split_seed}
+\end{table}
+
+\subsection{Ames audit and partitions \q{Q3a}}\label{sec:data-ames}
+Ames was read with \texttt{keep\_default\_na=False}, because in 14 columns the string ``NA'' means that the feature is absent (for example no garage or no pool) rather than unknown; reading it as missing would destroy that information. Genuinely missing (empty) cells are concentrated in \texttt{Lot Frontage} (490 rows, 17\%) and \texttt{Garage Yr Blt} (159 rows); 157 of the latter are houses without a garage, where the year is undefined rather than unknown. All other columns have at most 23 empty cells. Numeric gaps are filled with the training median plus a missing indicator, and categorical gaps become a separate Missing category. Following the data documentation \citep{decock2011ames}, the five houses with more than 4{,}000 sq ft of living area were removed before splitting. The rule uses a feature only, not the price, so it does not leak label information. It mattered: in a first trial with all houses, two very large but cheap partial sales in the training part received held-out predictions of \$2.7--3.7M and pushed the OLS CV RMSE to about \$80k. The models in this report therefore apply to houses of up to 4{,}000 sq ft. The remaining 2{,}925 houses were split at random into 1{,}755 / 585 / 585 houses (seed 42).
+
+Price analyses used the training part only (\cref{tab:q3-audit}). The sale price is right-skewed (median \$161k, skewness 1.55), while its logarithm is almost symmetric (skewness $-0.17$). The models were therefore fitted on log price through \texttt{TransformedTargetRegressor}, while all metrics are reported in dollars. The strongest correlations with log price are \texttt{Overall Qual} (0.818), \texttt{Gr Liv Area} (0.699) and \texttt{Garage Cars} (0.654). Two predictor pairs are highly correlated, \texttt{Garage Cars}--\texttt{Garage Area} (0.889) and \texttt{Year Built}--\texttt{Garage Yr Blt} (0.829); they are used in Q3d to compare Ridge and Lasso. IQR fences on log price flag 12 unusually low and 14 unusually high prices. Abnormal sales (23\%) and partial sales of new houses (19\%) are over-represented among them compared with 6\% and 8\% overall, so many price outliers reflect the type of sale rather than data errors. They were kept and are examined in the residual analysis (\cref{sec:err-q3}).
+
+\begin{table}[H]
+\centering\small
+\caption{Ames audit summary (price-related entries computed on the training part).}\label{tab:q3-audit}
+\inputtable{q3_audit}
+\end{table}

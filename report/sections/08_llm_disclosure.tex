@@ -1,0 +1,22 @@
+\section{LLM Usage Disclosure}\label{sec:llm}
+This project used Claude Code (Anthropic), an AI coding assistant based on the Claude Opus model, between 24 November and 2 December 2026. It was used for the following tasks:
+\begin{itemize}
+\item \textbf{Code.} Writing and debugging the \texttt{src/ceng463} package (data loading, splits, preprocessing, evaluation, Q5 protocol), the five notebooks, \texttt{scripts/download\_data.py} and \texttt{scripts/run\_all.sh}.
+\item \textbf{Environment.} Setting up the virtual environment, pinning \texttt{requirements.txt} and downloading the data with checksum verification.
+\item \textbf{Checking.} Independent re-checks of the code by separate assistant sessions, including a leakage audit and a from-scratch re-implementation of the Q5b experiment, and verification that the results reproduce from a clean clone.
+\item \textbf{Report.} The LaTeX skeleton, the export of tables and figures from the notebooks, and the protocol diagram. All drafts were reviewed and edited by the author.
+\end{itemize}
+
+\textbf{Decisions.} All design decisions were taken or approved by the author during the work. They include the choice of datasets, the removal of duplicates and the Ames outlier rule, the grid extensions and the stopping point for AdaBoost, the Q5 scenario, weights and scores, and the decision not to change any model after seeing validation or test results. Every step was reviewed by the author before it was committed.
+
+\textbf{Results.} The tool did not produce any numbers outside the code. The tables and figures, and almost all numbers in the text, come from the notebooks in the repository and can be reproduced with \texttt{scripts/run\_all.sh}. A few supporting numbers come from additional checks run during the work with the same data and code but not stored as notebook output: the repetition of Q1c--d with 10 folds, the first Ames run before the outlier rule, the independent re-implementation of Q5b, the CV check of \texttt{fnlwgt} with the frozen candidates, the per-fold analysis of OLS in Q3, the split of the Q5b noise effect into capital and other features, the AdaBoost run with an odd number of rounds, the near-duplicate check of the test part (run after Q5e), and some counts and statistics quoted in the text (for example how often a feature value occurs with \texttt{>50K} in the training part, or a single train--held-out gap).
+
+\textbf{Example prompts} (paraphrased and translated from Turkish):
+\begin{itemize}
+\item Before proceeding, I would like to establish a clear plan and agree on the implementation steps. I will review each step and commit individually to ensure that the changes remain aligned with the agreed approach.
+\item Before finalising the datasets, I would like to verify that Adult and Ames Housing are appropriate for our objectives. Let us download them and inspect their characteristics.
+\item Let us fix the weights before seeing the results, to avoid any result-driven adjustments, and use CV Macro-F1 as the selection criterion.
+\item To further validate the leakage experiment in Q1, let us repeat it with 10-fold cross-validation and compare the results.
+\item Since the best number of bins for Categorical NB in Q2 lies at the boundary of the current grid, let us extend the range and check whether a better value exists.
+\item Given the increased run time and the similar results, let us check whether reducing the number of boosting rounds to 800 would be a reasonable trade-off. After reviewing the comparison: let us keep 1600 and commit.
+\end{itemize}

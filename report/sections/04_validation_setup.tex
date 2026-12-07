@@ -1,0 +1,41 @@
+\section{Validation Scheme, Tuning Grids, Random Seeds, and Computing Environment}\label{sec:setup}
+
+\subsection{Validation scheme and seeds}
+One seed (\texttt{SEED = 42}, \texttt{src/ceng463/config.py}) controls every random step: the splits, the CV folds, the model randomness, the noise in Q5b and the bootstrap resamples. \Cref{tab:partitions} gives the partition sizes; the split indices are committed in \texttt{data/splits/}. Hyperparameters were always chosen by \texttt{GridSearchCV} with 5-fold CV on the training part, stratified for Adult, refitting on Macro-F1 for Adult and on RMSE for Ames. Q2, Q4 and Q5 use the same folds, which the code asserts. The validation part was used only for diagnostics and for comparisons between already tuned models (error analysis, complexity curves, importance, robustness and bootstrap), never to choose a hyperparameter. The Adult test part is loaded in one place only, Q5e, through the only call with \texttt{include\_test=True} in the repository. Apart from Q1, where the audit and the split study use the test rows only for label-free checks, class shares and duplicate detection, the test part was used only in Q5e and in one later post-hoc check (\cref{sec:final}) that changed nothing. The Ames test part was not used, because Q3 asks for a cross-validation and validation analysis only.
+
+\begin{table}[H]
+\centering\small
+\caption{Partition sizes.}\label{tab:partitions}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Dataset & Rows used & Training & Validation & Test \\
+\midrule
+Adult (stratified) & 48{,}790 & 29{,}274 & 9{,}758 & 9{,}758 \\
+Ames (random)      & 2{,}925  & 1{,}755  & 585     & 585 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Search spaces}
+\begin{table}[H]
+\centering\small
+\caption{Q2 search spaces and selected values (5-fold stratified CV, Macro-F1, training part).}\label{tab:grids-q2}
+\inputtable{tuning_grids_q2}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Q3 search spaces and selected values (5-fold CV, RMSE, training part). The tree depth in Q3c is a complexity study, not a tuning step.}\label{tab:grids-q3}
+\inputtable{tuning_grids_q3}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Q4 search spaces and selected values (5-fold stratified CV, Macro-F1, training part). Random Forest uses 200 trees.}\label{tab:grids-q4}
+\inputtable{tuning_grids_q4}
+\end{table}
+
+When a selected value lay at the edge of its grid, the grid was extended and the search repeated, or the edge was shown to be a plateau; the notebooks document each case. Two values were left at an edge without such evidence from cross-validation. The first is the forest's \texttt{max\_features}: the selected value 0.5 is the upper edge of its grid, and the Q4c diagnostic on the validation part (100 trees, \cref{tab:q4-rf-corr}) gives practically the same score with all features (0.799 against 0.800); this diagnostic was not used to change the value. The second is AdaBoost's number of rounds, discussed below. For Categorical NB the best number of bins was at the upper edge each time (20, then 50), and the score kept rising with finer bins. The final grid therefore includes up to 100 bins and no binning, and no binning won. The selected smoothing $\alpha = 0.001$ is at the lower edge, but $\alpha = 0.01$ gives practically the same score (0.7974 vs.\ 0.7975), so the score has reached a plateau. AdaBoost and Gradient Boosting hit the edges in the first run, and their grids were extended once. Gradient Boosting selects the smallest learning rate with the largest number of rounds, but the three learning rates reach the same score within one standard deviation (0.8123--0.8133): lower learning rates simply need proportionally more rounds. AdaBoost still selects the largest number of estimators (1{,}600). We stopped there for computational reasons, because doubling from 800 to 1{,}600 gained only 0.003 (about one CV standard deviation) at twice the training time; its score may therefore be slightly underestimated.
+
+\subsection{Computing environment}
+All experiments ran on an Apple M5 (10 CPU cores, 16\,GB RAM), macOS 27.2, Python 3.12.13, scikit-learn 1.9.1, pandas 3.1.1, NumPy 2.5.5, imbalanced-learn 0.14.2 (full list in \texttt{requirements.txt}). Training and prediction times in Q4e and Q5 were measured on a single CPU core. A full rerun of all notebooks takes about 30 minutes.

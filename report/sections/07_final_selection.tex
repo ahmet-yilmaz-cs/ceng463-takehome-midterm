@@ -1,0 +1,74 @@
+\section{Final Model-Selection Rationale and Test-Set Evaluation}\label{sec:final}
+
+\subsection{Use case and weights \q{Q5d}}
+The selection is made for a concrete scenario: a public agency uses the model to pre-screen applicants to a support programme, flagging those whose income is likely to exceed \$50K. Decisions about citizens must be explainable to the applicant and auditable, and the inputs are self-reported survey answers that may contain errors. The weights (\cref{tab:q5d-weights}) follow from this scenario.
+\begin{itemize}
+\item \textbf{Performance (0.35)} has the largest weight: a screening tool that misclassifies many applicants is useless, and Macro-F1 counts errors on both classes.
+\item \textbf{Interpretability (0.25)} comes next, because a public body must be able to explain why an application was flagged. A decision that cannot be explained is hard to justify to the applicant or to defend on appeal.
+\item \textbf{Robustness (0.20)} reflects that the answers are self-reported; a model that degrades sharply under small misreports would treat applicants inconsistently.
+\item \textbf{Cost (0.10)} and \textbf{complexity (0.10)} matter less. The number of applications is moderate and all candidates predict a whole validation set in under a second; a small maintenance team favours simple models, but this is not decisive.
+\end{itemize}
+The fixed scores (\cref{tab:q5d-scores}) rate interpretability from the point of view of explaining a single decision. LR (coefficients) and Categorical NB (per-feature contributions, as used in Q2e) get 4. A depth-15 tree is readable in principle but large (3). $k$-NN can only point to similar applicants, and the forest and AdaBoost only to aggregate importances (2). Gradient Boosting, with 1{,}600 sequential trees, is the hardest to explain (1). The complexity score (5 = simplest) rates implementation and maintenance: LR is the simplest (5); $k$-NN, the tree, the forest and AdaBoost are standard library models with few settings (4); Categorical NB needs its own preprocessing, and Gradient Boosting several interacting hyperparameters (3). The weights and scores were committed in \texttt{src/ceng463/q5\_protocol.py} before the robustness, bootstrap and test results were computed, so that they could not be adjusted towards a preferred model. They were, however, fixed after the performance and cost from Q2 and Q4 had been seen.
+
+\begin{table}[H]
+\centering\small
+\caption{Criteria, how each is measured, and the fixed weights.}\label{tab:q5d-weights}
+\inputtable{q5d_weights}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Fixed interpretability and implementation-complexity scores (5 = best).}\label{tab:q5d-scores}
+\inputtable{q5d_scores}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Raw criteria for the seven frozen candidates.}\label{tab:q5d-raw}
+\inputtable{q5d_criteria}
+\end{table}
+
+\subsection{Multi-criteria selection table \q{Q5d}}
+\begin{table}[H]
+\centering\small
+\caption{Normalised criteria (1 = best) and weighted total score; the highest total is selected.}\label{tab:q5d-selection}
+\inputtable{q5d_selection}
+\end{table}
+
+The selection table (\cref{tab:q5d-selection}) selects Logistic Regression with a total score of 0.6385, ahead of Categorical NB (0.5962), the decision tree (0.5048), AdaBoost (0.4627), the Random Forest (0.4596), Gradient Boosting (0.3917) and $k$-NN (0.2357). LR has the lowest CV Macro-F1, so its normalised performance is 0 and it gains nothing from the largest weight. It wins because it is the best candidate on three of the other four criteria: it is the most robust model, has the highest interpretability and is the simplest to implement (all normalised to 1), and it is also cheap (0.885). Categorical NB is a close second. It has the same interpretability, better performance (0.515) and the lowest cost, but it is less robust (0.331) and is harder to implement (complexity score 3 against 5). Gradient Boosting has full marks for performance but the lowest interpretability, the highest cost and the second-weakest robustness, so it ranks only sixth. Because min-max normalisation maps the small Macro-F1 range of the candidates to [0, 1], LR's normalised zero exaggerates a performance gap that is only about three points in absolute terms. The sensitivity analysis below checks how much the choice depends on such decisions.
+
+\subsection{Sensitivity analysis \q{Q5d}}
+\begin{table}[H]
+\centering\small
+\caption{Selected model when one weight is varied and the others are rescaled to sum to 1 (* = the fixed weight).}\label{tab:q5d-sweep}
+\inputtable{q5d_sweep}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Share of 10{,}000 random weight vectors (uniform on the simplex) for which each candidate is selected.}\label{tab:q5d-random}
+\inputtable{q5d_random}
+\end{table}
+
+\Cref{tab:q5d-sweep} varies one weight at a time while rescaling the others. The choice is stable for most changes but has two sensitive directions: raising the performance weight from 0.35 to 0.40, or lowering the complexity weight from 0.10 to 0.05, already switches the selection to Categorical NB, and from a performance weight of 0.55 onwards Gradient Boosting wins. The other switches require larger changes: the selection moves to Categorical NB if the robustness weight falls below 0.15 or the cost weight reaches 0.35, and to Gradient Boosting only if interpretability is ignored completely. Over 10{,}000 random weight vectors drawn uniformly from the simplex (\cref{tab:q5d-random}), LR is selected in 79.6\% of cases, Categorical NB in 15.0\%, Gradient Boosting in 5.2\% and AdaBoost in 0.1\%; the tree, the forest and $k$-NN never win.
+
+The selection of LR is therefore robust for most weightings that give non-trivial weight to interpretability and robustness. It rests, however, on the decision to give performance a weight of at most about 0.35. A user who values performance more should choose Categorical NB or, with a very high performance weight, Gradient Boosting. Because timings are wall-clock measurements, the cost threshold may move slightly between runs, but the selected model does not depend on it.
+
+\subsection{Final evaluation on the test part \q{Q5e}}
+\begin{table}[H]
+\centering\small
+\caption{One-time evaluation of all frozen candidates on the untouched test part (95\% bootstrap interval for Macro-F1; models fitted on the training part).}\label{tab:q5e}
+\inputtable{q5e_test}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Selected model (Logistic Regression) on the test part: per-class metrics and confusion matrix.}\label{tab:q5e-selected}
+\inputtable{q5e_selected}
+\end{table}
+
+After the selection rule had been fixed, the test part was opened once and all seven candidates, fitted on the training part, were evaluated (\cref{tab:q5e}). The selected Logistic Regression reaches a Macro-F1 of 0.790 (95\% bootstrap interval [0.780, 0.800]), an accuracy of 0.856, a ROC-AUC of 0.909 and a PR-AUC of 0.773. Per class (\cref{tab:q5e-selected}), it recognises 92.9\% of the \texttt{<=50K} applicants with precision 0.886, but only 62.1\% of the \texttt{>50K} applicants with precision 0.735. Of the 2{,}336 test applicants above \$50K, 885 are missed. In the screening scenario, a missed \texttt{>50K} applicant passes the pre-screen although their income is above the limit, so such cases would have to be caught by a later manual check. The opposite error is more serious for the applicants: 524 of the 7{,}422 applicants below \$50K (7.1\%) are flagged as above the limit. If a flag led to automatic rejection, these people would lose support they are entitled to, so in this use case a flag should only trigger a manual review and never decide an application on its own. Raising the decision threshold would reduce such flags at the cost of more missed \texttt{>50K} applicants; threshold tuning was not part of this study (\cref{sec:limitations}).
+
+The test scores agree closely with the validation scores (differences between $-0.002$ and $+0.016$, with most models slightly better on test), so there is no sign that the repeated use of the validation part overfitted it. Gradient Boosting is again the best model (0.825, [0.816, 0.835]), followed by the forest (0.816), the tree (0.808), AdaBoost (0.804), Categorical NB (0.800) and $k$-NN (0.792). LR has the lowest test Macro-F1 of the seven candidates, narrowly below $k$-NN. The intervals of LR and Gradient Boosting do not overlap, so the cost of the scenario-based choice is real: about 3.5 points of Macro-F1, the price paid for higher interpretability and robustness.
+
+The test results were not used to revise the choice. The rule had been fixed before the test part was opened, and changing the selection now would turn the test part into a second validation set. An independent audit of the code found no leakage. 18\% of the validation and test rows have a feature-identical twin in the training part, but the models score lower, not higher, on these rows (about 20\% of them have a different label), so the twins do not inflate the results. This check was run after Q5e, outside the notebooks, and did not change any model or the selection.

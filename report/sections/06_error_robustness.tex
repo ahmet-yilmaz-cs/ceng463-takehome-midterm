@@ -1,0 +1,114 @@
+\section{Error Analysis, Robustness, Uncertainty, and Limitations}\label{sec:error}
+
+\subsection{Q2e: misclassified validation examples}\label{sec:err-q2}
+\begin{table}[H]
+\centering\footnotesize
+\caption{The 14 validation examples studied (Categorical NB; selection rule fixed before inspection): selection group, predicted probability and features. Top: numeric features and flags; bottom: categorical features of the same rows.}\label{tab:q2e-examples}
+\inputtable{q2e_examples}
+
+\medskip
+\inputtable{q2e_examples_categorical}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Per-feature log-odds contributions of the Categorical NB model for the 14 examples.}\label{tab:q2e-contrib}
+\inputtable{q2e_contributions}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Error rates by input characteristics (all validation rows).}\label{tab:q2e-groups}
+\inputtable{q2e_groups}
+\end{table}
+
+Categorical NB makes 1{,}139 false positives and 444 false negatives on the validation part (8{,}175 correct predictions). The 14 studied cases (\cref{tab:q2e-examples,tab:q2e-contrib}) fall into three patterns.
+
+\textbf{Confident false negatives caused by rare exact values.} All five have predicted probabilities close to 0 although the person earns \texttt{>50K}. In four of the five cases a single feature value that never occurs together with \texttt{>50K} in the training data dominates the log-odds: \texttt{age} = 19 ($-12.2$; 632 training rows, none \texttt{>50K}), \texttt{hours\_per\_week} = 62 ($-7.95$; 9 rows), \texttt{hours\_per\_week} = 86 ($-5.75$; one row) and \texttt{native\_country} = Laos ($-8.15$; 11 rows). The fifth case, a 22-year-old who works 15 hours per week, is listed as Own-child and has three missing values, has no such value: several moderately negative terms add up (\texttt{age} $-3.47$, \texttt{relationship} $-3.10$, \texttt{hours\_per\_week} $-2.01$), and only 7 of the 720 training rows with \texttt{age} = 22 earn \texttt{>50K}. Because no binning is used and the smoothing is tiny ($\alpha = 0.001$), a value without positive training examples gets an almost zero likelihood under \texttt{>50K}, which overrides all other evidence. This is a calibration problem of the chosen representation: it hardly affects the overall Macro-F1, but it makes these predictions confidently wrong.
+
+\textbf{Confident false positives that look like typical high earners.} These people have a high \texttt{education\_num}, occupations such as Exec-managerial, Prof-specialty or Sales or are self-employed (Self-emp-inc), and are married (Husband/Wife). One reports a \texttt{capital\_gain} of 3{,}103 ($+3.50$), and two report \texttt{capital\_loss} values strongly associated with \texttt{>50K} (1{,}902: $+3.90$; 1{,}485: $+2.22$). Their profile matches the positive class, and the inputs contain no information that would reveal the true label, so these errors are hard to avoid with this feature set. The independence assumption of NB makes them more extreme: correlated signals (married, Husband, high education) are added as if they were independent evidence, which pushes the probabilities towards 1.
+
+\textbf{Borderline cases.} Three of the four cases near 0.5 are married high-school graduates working in craft-repair. The model gives them a probability close to one half, although only 30.5\% of the 1{,}082 such people in the training part earn \texttt{>50K}, so it overestimates their chance; this is consistent with the double counting of correlated features described above. Two borderline false positives are identical in all 12 model features (they differ only in dropped columns), and both earn \texttt{<=50K}. This exact profile occurs 12 times in the training part, only 3 of them \texttt{>50K}, yet the model gives it 0.501.
+
+The group error rates over all validation rows (\cref{tab:q2e-groups}) confirm these patterns. The false-negative rate is highest among people who are not married (55.9\% of their \texttt{>50K} earners are missed, against 12.8\% for married people), have not finished high school (62.2\%) or work less than 35 hours (45.5\%), while people with capital gains are almost never missed (0.8\%). The false-positive rate is highest among married people (45.9\%). Rows with a missing value have a false-negative rate of 50\%, but contain only 92 true \texttt{>50K} cases, so this estimate is uncertain.
+
+Concrete improvements, to be tested with training cross-validation only and without the test labels:
+\begin{enumerate}[label=(\roman*)]
+\item a larger smoothing $\alpha$, or binning \texttt{age} and \texttt{hours\_per\_week}, so that a rare exact value cannot veto a prediction;
+\item merging rare countries into an ``Other'' category;
+\item removing the redundancy between \texttt{relationship}, \texttt{marital\_status} and \texttt{sex}, or using a model that does not assume independence for them;
+\item calibrating the probabilities, or tuning the decision threshold on out-of-fold training predictions if the use case values recall.
+\end{enumerate}
+Following the rule fixed in advance, the configuration was not changed because of these validation findings.
+
+\subsection{Q3e: large residuals}\label{sec:err-q3}
+\begin{figure}[H]
+\centering
+\includefigure[0.95\linewidth]{q3_residuals}
+\caption{Ridge on the validation part: predicted vs.\ actual price (left) and residuals vs.\ predicted price (right).}\label{fig:q3-residuals}
+\end{figure}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{The five largest validation residuals (Ridge).}\label{tab:q3-residuals}
+\inputtable{q3_large_residuals}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Residual mean and standard deviation by sale condition and by predicted-price quintile (validation).}\label{tab:q3-residual-groups}
+\inputtable{q3_residual_groups}
+\end{table}
+
+The residual plots (\cref{fig:q3-residuals}) show that the Ridge predictions follow the diagonal without systematic bias, but that the spread grows with price. Four of the five largest residuals (\cref{tab:q3-residuals}) are non-standard sales. The largest is a family sale of a 2{,}944 sq ft house, sold for \$150k against a prediction of \$302k; sales between relatives are often below market value, and the physical features cannot reveal this. Three are partial sales of new houses: one is overpredicted (\$147k against \$282k) and two are underpredicted (\$557k against \$443k and \$395k against \$298k). In a partial sale the house was not completed when it was last assessed, so the recorded features may not describe the house that was finally sold. The fifth is a house built in 1892 in OldTown, sold for \$475k against \$372k; it is probably a historic property whose value is poorly captured by age and size.
+
+The groups in \cref{tab:q3-residual-groups} confirm this picture. The residual standard deviation is \$17.6k for normal sales but \$39.2k for partial sales and \$53.6k for family sales, and family sales are overpredicted by \$34k on average (only 9 sales, so this estimate is uncertain). Across predicted-price quintiles the means are close to zero, but the standard deviation grows from about \$11--16k in the lower quintiles to \$39k in the top quintile. The errors are thus roughly proportional to the price, as expected from a model fitted on log price: a constant relative error becomes a larger dollar error for expensive houses.
+
+The residuals suggest two things. First, the sale condition explains much of the remaining error; if the goal is market value, non-market sales could be modelled separately or excluded. Second, RMSE in dollars is dominated by expensive houses, so a relative error measure would describe accuracy across price levels better. The back-transformation from the log scale predicts roughly the median rather than the mean, but the mean validation residual is only about \$500, so this bias is negligible.
+
+\subsection{Q5b: robustness to misreported numeric answers}\label{sec:robust}
+\begin{figure}[H]
+\centering
+\includefigure[0.8\linewidth]{q5b_robustness}
+\caption{Validation Macro-F1 against noise severity (same corrupted rows for every model).}\label{fig:q5b}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Validation Macro-F1 per severity and share of the clean score retained (mean over the three corrupted severities).}\label{tab:q5b}
+\inputtable{q5b_robustness}
+\end{table}
+
+The robustness scenario follows the use case of Q5d: applicants report their own age, education level, working hours and capital income, and some answers will be wrong. \Cref{fig:q5b,tab:q5b} show that noise changes the ranking. Gradient Boosting is the best model on clean data (0.816), but already at severity 0.1 (0.784) it falls behind AdaBoost and the forest, and at severity 0.5 (0.730) only $k$-NN is worse. LR starts lowest (0.784) but is almost unaffected: it scores 0.762 at severity 0.5, keeps 98.7\% of its clean score, and is the best model at the highest severity. AdaBoost (96.2\%), the forest (95.9\%) and the tree (95.2\%) lie in between. Tree models compare features with learned thresholds, and a perturbed value that crosses a threshold changes the whole path; the noise moves many non-zero capital amounts across learned thresholds. Gradient Boosting, which relies most on fine thresholds, is the most affected (93.1\% retained), whereas AdaBoost, although also boosted, is the most robust tree model. LR combines the features linearly, so a noisy value shifts the score only in proportion to its coefficient, and errors in different features partly cancel.
+
+Categorical NB drops sharply at the first noise level (0.797 $\to$ 0.757) and then changes little. This was anticipated in the error analysis. Without binning every exact value is its own category. Perturbed ages, education levels and working hours stay values that occur in the training part (the noisy values are rounded), but almost every perturbed non-zero capital amount becomes a value never seen in training, so its strong evidence is replaced by a constant term. This signal is already lost at severity 0.1, and more noise removes little more: with noise on the capital features only, the score falls to 0.761 at severity 0.1, whereas noise on the other features alone costs only 0.003. $k$-NN is the least robust model (0.695 at severity 0.5, 91.7\% retained), because noise in the unscaled capital features moves points far in distance space.
+
+One caveat concerns the noise scale. The standard deviation of non-zero \texttt{capital\_gain} values is inflated by the top-coded 99{,}999 values (22.5k with them, 5.6k without), so the noise on \texttt{capital\_gain} is larger than a realistic misreport. Since much of the measured drop comes from the capital features, the robustness ranking, and with it the robustness criterion of Q5d, depends strongly on this scale; a robust scale such as the IQR would have been better. An independent re-implementation of the experiment reproduced all 35 values of \cref{tab:q5b} (28 Macro-F1 scores and 7 retained shares) exactly.
+
+\subsection{Q5c: paired bootstrap uncertainty}\label{sec:bootstrap}
+\begin{table}[H]
+\centering\small
+\caption{Paired bootstrap of the validation Macro-F1 difference (sampling unit: validation row; $B = 2000$; 95\% percentile interval). First row: the main pair (top two by Q5a CV).}\label{tab:q5c}
+\inputtable{q5c_bootstrap}
+\end{table}
+
+The main comparison is between the two best models by Q5a CV, Gradient Boosting and AdaBoost. Resampling the validation rows 2{,}000 times and computing the Macro-F1 difference on the same resamples gives an observed difference of $+0.0115$ with a 95\% interval of [0.0059, 0.0170]; Gradient Boosting is better in 99.95\% of the resamples (\cref{tab:q5c}). The comparisons of Gradient Boosting with every other candidate ($+0.016$ to $+0.032$) also have intervals that exclude zero.
+
+The interval allows one conclusion: for these fitted models, the advantage of Gradient Boosting on data like the validation part is unlikely to be an artefact of which rows happened to be in the validation sample. It does not support several stronger conclusions.
+\begin{itemize}
+\item It treats the models as fixed. Refitting with another seed, split or training sample would also change the scores, and that variation (about 0.016 Macro-F1 in Q1e) is not included.
+\item It holds for clean data only; under the noise of Q5b, Gradient Boosting is worse than several other models.
+\item When six intervals are read together, the chance that at least one excludes zero by luck is higher than 5\%. For this reason the main pair was fixed before the results were seen.
+\item Statistical significance is not practical importance. Whether a difference of about one point of Macro-F1 matters, and whether it outweighs interpretability or robustness, is exactly the question addressed in Q5d.
+\end{itemize}
+
+\subsection{Limitations and threats to validity \q{Q5e}}\label{sec:limitations}
+Several limitations qualify the conclusions.
+
+\textbf{Evaluation protocol.} Cross-validation means may be slightly optimistic because the same folds were used to tune and to report; nested cross-validation would remove this bias. The effect is not visible in our results: on Adult, validation and test scores are similar to or higher than the CV means, and in Q3 the untuned Random Forest shows a CV-to-validation gap (\$25.4k to \$26.9k) similar to that of Ridge and Lasso (\$20.0--20.2k to \$22.1--22.2k). All results come from one split seed, while Q1e showed that re-splitting moves Macro-F1 by about 0.016. The final models were fitted on the training part only and not refitted on training and validation data, which would probably improve them slightly.
+
+\textbf{Selection rule.} The Q5d weights were fixed before the robustness, bootstrap and test results were known, but after the performance and cost from Q2 and Q4 had been seen, so they are not fully independent of the results. The interpretability and complexity scores are subjective. Min-max normalisation stretches a three-point Macro-F1 range to the full [0, 1] scale, as wide as the 1--4 interpretability scale, so small performance differences weigh as much as large differences in interpretability. The selection is sensitive to the performance weight (\cref{sec:final}). Timings are wall-clock measurements, so the cost criterion varies slightly between runs, without changing the selection.
+
+\textbf{Models and representations.} All classifiers use the default threshold of 0.5; threshold tuning on out-of-fold training predictions was not studied. Categorical NB without binning and with a very small $\alpha$ produces overconfident probabilities for rare values. The noise scale of Q5b is inflated by the top-code of \texttt{capital\_gain}.
+
+\textbf{Data and generalisation.} Each task uses a single dataset, and Adult is a census extract from 1994. \texttt{sex} and \texttt{race} were kept as features without any fairness evaluation, so the models may reproduce historical income disparities and should not be used for decisions about individuals without such an analysis. For Ames, houses above 4{,}000 sq ft are out of scope. Sale condition and sale type are known only at the time of sale, which is acceptable for explaining sale prices but would be leakage for predicting a price before listing. Finally, the random split mixes sales from 2006--2010 across the 2008 financial crisis; a time-based split would give a more realistic estimate for future sales.

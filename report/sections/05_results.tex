@@ -1,0 +1,251 @@
+\section{Results and Interpretation}\label{sec:results}
+
+\subsection{Q2: classical classifiers}\label{sec:res-q2}
+
+\subsubsection{Tuning results \q{Q2a, Q2b}}
+\begin{table}[H]
+\centering\small
+\caption{Q2 models: best settings and 5-fold CV scores on the training part (selection metric: Macro-F1).}\label{tab:q2-cv}
+\inputtable{q2_cv}
+\end{table}
+
+\Cref{tab:q2-cv} shows the tuned models. Categorical NB without binning is the best model (CV Macro-F1 0.7975), ahead of $k$-NN (0.7846) and LR (0.7808). Gaussian NB (0.7641) is clearly weaker, and the Dummy (0.432) marks the floor.
+
+\textbf{Categorical NB.} Finer discretisation helped steadily, from 0.7800 with 50 bins to 0.7975 without binning. Exact values of \texttt{capital\_gain}, \texttt{capital\_loss}, \texttt{age} and \texttt{hours\_per\_week} carry information that bins average away; certain \texttt{capital\_gain} amounts, for example, are almost always \texttt{>50K}. Training-fold and held-out scores rise together (gap 0.003, \cref{tab:q2-gap}), so the finer representation does not overfit. The smoothing $\alpha$ matters little up to 0.1 (0.7960--0.7975).
+
+\textbf{$k$-NN.} The number of neighbours controls the bias--variance trade-off: $k = 5$ overfits (gap 0.067), $k = 101$ without scaling underfits (0.758 on the training folds, 0.754 held out), and $k = 15$ maximises the held-out score with a moderate gap of 0.026. Scaling interacts with $k$: unscaled distances are best for small $k$ (5--25), log + standard scaling for large $k$ (51--101, about 0.780). A likely reason is that for small neighbourhoods the dominance of the capital features is useful; for large neighbourhoods it lets a single feature decide which points are ``near''.
+
+\textbf{LR and Gaussian NB.} LR selected $C = 10$, i.e.\ weak regularisation; \texttt{class\_weight="balanced"} lowered Macro-F1 to about 0.771. Its training and held-out scores almost coincide (gap 0.001), so it is limited by capacity, not by overfitting. Gaussian NB is equally low on training and held-out folds, which indicates bias: one-hot indicators and skewed features such as \texttt{capital\_gain} clearly violate its Gaussian assumption.
+
+Under the rule fixed in advance, Categorical NB becomes the reference model for Q4.
+
+\begin{table}[H]
+\centering\small
+\caption{Training-fold vs.\ held-out-fold Macro-F1 (overfitting / underfitting check, training part).}\label{tab:q2-gap}
+\inputtable{q2_fit_gap}
+\end{table}
+
+\subsubsection{Validation metrics \q{Q2c}}
+\begin{table}[H]
+\centering\small
+\caption{Validation metrics of the finalised Q2 candidates.}\label{tab:q2-val}
+\inputtable{q2_val}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Per-class precision, recall, F1 and confusion matrices on the validation part.}\label{tab:q2-perclass}
+\inputtable{q2_per_class}
+\end{table}
+
+On the validation part (\cref{tab:q2-val}) the scores agree with cross-validation (differences between $-0.001$ and $+0.009$), so tuning did not overfit the folds. The metrics do not rank the models in the same way. $k$-NN has the highest accuracy (0.857), but Categorical NB has the best Macro-F1 (0.797), ROC-AUC (0.920) and PR-AUC (0.817) despite the lowest accuracy of the three (0.838). The per-class results (\cref{tab:q2-perclass}) explain why: Categorical NB finds 81\% of the \texttt{>50K} earners, against 60\% for LR and 63\% for $k$-NN, at the price of a higher false-positive rate (0.154 against about 0.07). Because the negative class is three times larger, the extra false positives cost more accuracy than the extra true positives gain.
+
+Macro-F1 is the most useful single measure for this dataset. It weights both classes equally, so it penalises a model that sacrifices the minority class, and it is evaluated at the decision threshold that is actually used. Accuracy is dominated by the majority class: the Dummy already reaches 0.761. ROC-AUC summarises ranking quality over all thresholds, but it looks optimistic under imbalance because the many true negatives keep the false-positive rate low. PR-AUC is more informative about the positive class and agrees with Macro-F1 here. We therefore select on Macro-F1 and report the other metrics alongside.
+
+\subsubsection{Class imbalance \q{Q2d}}
+\begin{table}[H]
+\centering\small
+\caption{Class-wise errors on the validation part.}\label{tab:q2-class-errors}
+\inputtable{q2_class_errors}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Effect of training-only imbalance interventions (CV on the training part, metrics on the validation part).}\label{tab:q2-imbalance}
+\inputtable{q2_imbalance}
+\end{table}
+
+Accuracy clearly hides failures in this data: the Dummy classifier reaches 76\% accuracy while identifying none of the \texttt{>50K} earners (\cref{tab:q2-class-errors}). Even the tuned models have a higher error rate on the minority class: LR and $k$-NN miss 40\% and 37\% of the \texttt{>50K} earners but misclassify only about 7\% of the \texttt{<=50K} group, and Categorical NB misses 19\% against 15\%.
+
+Random oversampling of the training folds (and \texttt{class\_weight="balanced"} for LR) shifts the models towards the minority class (\cref{tab:q2-imbalance}). Recall on \texttt{>50K} rises substantially: from 0.60 to 0.85 for LR, from 0.81 to 0.89 for Categorical NB and from 0.63 to 0.81 for $k$-NN. Precision, however, falls to about 0.56 and accuracy to about 0.81, and Macro-F1 decreases for every model (LR 0.784 $\to$ 0.770/0.772, Categorical NB 0.797 $\to$ 0.772, $k$-NN 0.793 $\to$ 0.767). Oversampling changes the effective class prior and so moves the decision boundary; it adds no new information.
+
+Whether this is an improvement depends on the cost of each error. If missing a positive were much more expensive than a false alarm, the higher recall would be preferable. Under the equal weighting of Macro-F1 chosen here, the original models are better, so the intervention was not adopted. Resampling was restricted to the training folds; oversampling before splitting would put copies of the same rows into both training and held-out data.
+
+\subsection{Q3: regression}\label{sec:res-q3}
+
+\subsubsection{Model comparison \q{Q3b, Q3e}}
+\begin{table}[H]
+\centering\small
+\caption{Regression models: 5-fold CV on the training part and validation metrics (dollars).}\label{tab:q3-models}
+\inputtable{q3_models}
+\end{table}
+
+\Cref{tab:q3-models} compares the regressors. The Dummy, which predicts the mean price, has an RMSE of about \$76--80k and sets the scale. Ridge and Lasso are clearly best and practically tied. Their CV RMSE is \$20.0k and \$20.2k ($R^2 = 0.93$); on the validation part their RMSE is \$22.2k and \$22.1k and their MAE \$14.0k and \$13.9k. In dollar terms a prediction is off by about \$14k on average. The larger RMSE shows that a few houses carry large errors, because RMSE squares the residuals.
+
+OLS is unstable across folds (CV RMSE \$38.8k $\pm$ \$31.2k, $R^2 = 0.575$). The spread comes from a single fold, in which OLS predicts \$2.45M for a \$615k house; without that house the fold's RMSE is \$24.5k, and the other folds lie between \$20k and \$30k. With 335 partly redundant columns and many rare one-hot levels, the unregularised fit can extrapolate wildly for an unusual house, and the back-transformation from log price amplifies such errors. Regularisation removes this instability, which is the main gain of Ridge and Lasso here; on the validation part OLS is reasonable (\$23.9k) but still worse. The Random Forest (300 trees, other settings default) has by far the lowest training-fold error (\$9.8k), yet its validation error (\$26.9k) is the highest among the non-trivial models, and its CV error (\$25.4k) is exceeded only by the unstable OLS. It fits the training data most closely but generalises worse than the regularised linear models, and an additive structure such as ``price grows with size and quality'' is easier to capture with a linear model on log price than with piecewise-constant trees.
+
+\subsubsection{Underfitting and overfitting \q{Q3c}}
+\begin{figure}[H]
+\centering
+\includefigure[0.95\linewidth]{q3_complexity}
+\caption{Training vs.\ validation RMSE against tree depth (left) and Ridge regularisation strength (right).}\label{fig:q3-complexity}
+\end{figure}
+
+Both curves in \cref{fig:q3-complexity} show the bias--variance trade-off \citep{hastie2009esl}. For the tree, depth 1 has a high error on both training and validation data (\$57.6k / \$59.5k): the model is too simple to represent the price (high bias, underfitting). As depth grows, the training error falls towards zero (\$0.6k at depth 20). The validation error, however, levels off from depth 8, reaches its minimum at depth 10 (\$34.5k) and then fluctuates between \$35.8k and \$37.5k up to depth 20, while the training error keeps falling. The growing gap shows that the deeper tree fits noise in individual training houses (high variance, overfitting).
+
+For Ridge the axis is reversed, since a larger $\alpha$ means a simpler model. With $\alpha = 1000$ the coefficients are shrunk so strongly that both errors are high (\$22.4k / \$26.1k). With $\alpha = 0.01$ the training error is lowest (\$15.4k), but the validation error increases again (\$23.8k). The validation minimum ($\alpha = 31.6$, \$22.2k) coincides with the value chosen by cross-validation on the training part, which supports the tuning protocol. The gap between the two curves is a direct indicator of variance. It is much larger for deep trees than for any Ridge model, which is why Ridge generalises better here.
+
+\subsubsection{Ridge vs.\ Lasso \q{Q3d}}
+\begin{table}[H]
+\centering\small
+\caption{Coefficients (log price per standard deviation) of correlated predictor pairs for OLS and the CV-selected Ridge and Lasso.}\label{tab:q3-coef}
+\inputtable{q3_coefficients}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Number of non-zero coefficients and L2 norm along the alpha grids (models fitted on the training part).}\label{tab:q3-paths}
+\inputtable{q3_paths}
+\end{table}
+
+Ridge and Lasso reach almost the same error but produce very different models (\cref{tab:q3-paths}). Ridge shrinks: as $\alpha$ increases, the L2 norm of its coefficients falls from 2.69 to 0.14, but all 335 coefficients stay non-zero. Lasso selects: along its path the number of non-zero coefficients falls from 292 to 6, and the CV-selected Lasso keeps 142 of 335. The difference comes from the penalties. The L1 penalty has a corner at zero, so small coefficients are set exactly to zero, while the squared L2 penalty only makes them small.
+
+The correlated pairs show how each method deals with redundancy (\cref{tab:q3-coef}). OLS gives \texttt{Garage Cars} twice the weight of \texttt{Garage Area} (0.0163 vs.\ 0.0082). Ridge splits the effect almost evenly (0.0101 vs.\ 0.0102), because under a squared penalty spreading the weight over correlated features is cheaper than concentrating it. Lasso keeps part of the imbalance (0.0134 vs.\ 0.0092, a ratio of 1.5 against 2.0 for OLS): the L1 penalty does not care how the weight is shared and tends to favour one variable of a correlated group. The same pattern appears for \texttt{Year Built} and \texttt{Garage Yr Blt}, where \texttt{Year Built} dominates in all three models, most clearly in OLS and Lasso. Both regularised models have much smaller coefficients overall than OLS (L2 norm 0.30 for Ridge and 0.95 for Lasso against 2.89).
+
+Since their predictive performance is tied, the choice depends on the goal. Lasso gives a sparser model that is easier to inspect, while Ridge gives more stable coefficients when predictors are correlated.
+
+\subsection{Q4: decision trees, bagging and boosting}\label{sec:res-q4}
+
+\subsubsection{Single decision tree \q{Q4b}}
+\begin{table}[H]
+\centering\small
+\caption{Best decision tree per split criterion (5-fold CV, training part).}\label{tab:q4-dt}
+\inputtable{q4_tree_criterion}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Effect of max\_depth alone (min\_samples\_leaf = 1, ccp\_alpha = 0): training-fold vs.\ held-out-fold Macro-F1.}\label{tab:q4-dt-depth}
+\inputtable{q4_tree_depth}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Trees without a depth limit: Macro-F1 for min\_samples\_leaf $\times$ ccp\_alpha.}\label{tab:q4-dt-pruning}
+\inputtable{q4_tree_pruning}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includefigure[\linewidth]{q4_small_tree}
+\caption{Depth-3 decision tree (Gini) fitted on the training part. Each node shows the split, the share of training rows, the class proportions [\texttt{<=50K}, \texttt{>50K}] and the predicted class (labels written out at the root only).}\label{fig:q4-tree}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Decision paths of the depth-3 tree: training and validation \texttt{>50K} share per leaf.}\label{tab:q4-paths}
+\inputtable{q4_paths}
+\end{table}
+
+Gini and entropy behave similarly (\cref{tab:q4-dt}). The best Gini tree (depth 15, \texttt{min\_samples\_leaf} = 1, \texttt{ccp\_alpha} = $10^{-4}$) reaches a CV Macro-F1 of 0.7901 $\pm$ 0.003, and the best entropy tree 0.7862 with a larger fold standard deviation (0.011). The two impurity measures rank candidate splits almost identically, so the criterion matters much less than the complexity controls.
+
+Depth alone controls the fit strongly (\cref{tab:q4-dt-depth}). At depth 4 the training and held-out scores are equal (0.754 / 0.753; underfitting), at depth 12 the held-out score peaks (0.784), and an unlimited tree almost memorises the training folds (0.972) while its held-out score drops to 0.743. Pruning repairs this without a depth limit (\cref{tab:q4-dt-pruning}): \texttt{ccp\_alpha} = $10^{-4}$ alone raises the unlimited tree to 0.787, and \texttt{min\_samples\_leaf} = 50 to 0.786. Both stop the tree from creating leaves that describe only a handful of training rows.
+
+The depth-3 tree (\cref{fig:q4-tree}, \cref{tab:q4-paths}) is easy to read. The root splits on whether a person is married (Married-civ-spouse), the strongest single separator.
+\begin{enumerate}[label=(\roman*)]
+\item Unmarried people with \texttt{capital\_gain} $\le$ 7{,}055.5 and \texttt{education\_num} $\le$ 13.5 (at most a bachelor's degree) form the largest leaf, with 14{,}684 training rows and only 3.8\% \texttt{>50K}. Without a spouse, capital income or a postgraduate degree, high income is rare.
+\item Married people with \texttt{education\_num} $>$ 12.5 (at least a bachelor's degree) and \texttt{capital\_gain} $\le$ 5{,}095.5 earn \texttt{>50K} in 66.6\% of cases: among married people, education is the main driver.
+\item Married people with \texttt{capital\_gain} $>$ 5{,}095.5 earn \texttt{>50K} in about 98--99.7\% of cases, so large capital gains are almost a sufficient condition.
+\end{enumerate}
+The validation shares of the same leaves (3.5\% for leaf 3 and 65.9\% for leaf 13, rules (i) and (ii)) are very close to the training shares, so these rules generalise rather than describe only the training sample.
+
+\subsubsection{Random Forest \q{Q4c}}
+\begin{table}[H]
+\centering\small
+\caption{Random Forest (200 trees): Macro-F1 for max\_depth $\times$ max\_features on held-out and training folds.}\label{tab:q4-rf}
+\inputtable{q4_forest}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Random Forest with the selected settings: Macro-F1 against the number of trees.}\label{tab:q4-rf-trees}
+\inputtable{q4_forest_trees}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Feature randomisation, single-tree strength and mean pairwise tree correlation (100 trees, validation part).}\label{tab:q4-rf-corr}
+\inputtable{q4_forest_correlation}
+\end{table}
+
+The best forest uses \texttt{max\_depth} = 16 and \texttt{max\_features} = 0.5 (CV 0.7973 $\pm$ 0.005; \cref{tab:q4-rf}). Its training-fold score of 0.878 is clearly above the held-out score, but the gap is much smaller than for a single unlimited tree. Unlimited depth is worse inside the forest as well (0.779, training 0.972): averaging reduces variance but cannot fully cancel trees that memorise the data.
+
+Adding trees (\cref{tab:q4-rf-trees}) raises the validation score from 0.775 for one tree to 0.797 for 10 trees and 0.800 for 25, after which it stays flat. More trees do not cause overfitting. Each tree is grown on a bootstrap sample from the same distribution, and averaging more of them only reduces the variance of the average towards a limit set by the correlation between the trees.
+
+\Cref{tab:q4-rf-corr} shows this limit. With \texttt{max\_features} = $\sqrt{p}$ (9 features per split) the individual trees are weak (0.754) but less correlated (0.733). With 0.5 (45 features) or all features (plain bagging, 90 features) the trees are stronger (0.776--0.777) and more correlated (0.758--0.761). The forest is best at 0.5 (0.800), almost the same with plain bagging (0.799), and weaker with $\sqrt{p}$ (0.793). In this data a few features (marital status, capital gain, education) dominate, so restricting the candidate features too strongly often removes the best split. The loss in individual strength then outweighs the gain from decorrelation.
+
+\subsubsection{Boosting \q{Q4d}}
+\begin{figure}[H]
+\centering
+\includefigure[0.95\linewidth]{q4_boosting_staged}
+\caption{Macro-F1 against the number of boosting rounds for each learning rate (solid: validation part, dashed: training part; log scale). AdaBoost with learning rate 2.0 is omitted from the plot and shown in \cref{tab:q4-boost}.}\label{fig:q4-staged}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{AdaBoost: Macro-F1 by number of estimators and learning rate (held-out and training folds).}\label{tab:q4-boost}
+\inputtable{q4_boosting_ada}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Gradient Boosting: Macro-F1 by number of estimators and learning rate (held-out and training folds).}\label{tab:q4-boost-gb}
+\inputtable{q4_boosting_gb}
+\end{table}
+
+Boosting builds trees sequentially, each one concentrating on the errors of the ensemble so far, whereas bagging trains independent trees and averages them. The staged curves (\cref{fig:q4-staged}) show the consequences.
+
+\textbf{AdaBoost} improves slowly and steadily with more rounds. The best setting (learning rate 1.5, 1{,}600 rounds, CV 0.7981 $\pm$ 0.003) has a training-fold score of 0.800, almost equal to the held-out score, so it is still adding signal rather than fitting noise. With learning rate 2.0 the procedure becomes unstable: the sample weights over-correct, the predictions oscillate between two states from round to round, and Macro-F1 stays at 0.680 for every number of rounds in the grid (\cref{tab:q4-boost}). All grid values are even; after an odd number of rounds the model predicts only the majority class.
+
+\textbf{Gradient Boosting} shows the expected trade-off between learning rate and number of rounds (\cref{tab:q4-boost-gb}). Learning rate 0.2 peaks at 400 rounds (0.8123), 0.1 at 800 (0.8130) and 0.05 is best at the largest tested value, 1{,}600 rounds (0.8133), all within one standard deviation. Beyond the peak, at learning rate 0.2 with 1{,}600 rounds, the training-fold score keeps rising to 0.87 while the held-out score falls. Sequential correction eventually starts to fit noise, so the number of rounds acts as a complexity parameter that has to be tuned or stopped early.
+
+\textbf{Random Forest.} Its curve rises quickly and then stays flat (\cref{tab:q4-rf-trees}), because adding independent trees does not make the individual trees more flexible; averaging mainly reduces variance. The training score rises only slightly (0.829 with one tree, 0.871 with 400), and the validation score levels off at about 0.800. Gradient Boosting also reduces bias and reaches the highest score (0.8133), but it can overfit and must be trained sequentially, which makes it slower.
+
+\subsubsection{Comparison and feature importance \q{Q4a, Q4e}}
+\begin{table}[H]
+\centering\small
+\caption{Trees and ensembles vs.\ the Q2 reference (validation part; times on one CPU core).}\label{tab:q4-compare}
+\inputtable{q4_comparison}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Built-in (impurity, summed over one-hot columns) and permutation importance (drop in validation Macro-F1, 10 repeats). DT: decision tree, RF: random forest, AdaB: AdaBoost, GB: gradient boosting, CatNB: Categorical NB.}\label{tab:q4-importance}
+\inputtable{q4_importance_values}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Importance ranks: built-in vs.\ permutation (abbreviations as in \cref{tab:q4-importance}).}\label{tab:q4-importance-ranks}
+\inputtable{q4_importance_ranks}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Spearman rank correlation between built-in and permutation importance.}\label{tab:q4-importance-spearman}
+\inputtable{q4_importance_spearman}
+\end{table}
+
+\Cref{tab:q4-compare} compares the tuned models with the Categorical NB reference on the validation part. Gradient Boosting is best on every metric (Macro-F1 0.816, accuracy 0.873, ROC-AUC 0.929, PR-AUC 0.831). AdaBoost (0.804), the Random Forest (0.799) and the single tree (0.799) are close to Categorical NB (0.797). Their costs differ greatly: on one core Gradient Boosting needs about 32\,s to train, AdaBoost 14\,s and the forest 5\,s, against 0.05\,s for Categorical NB and 0.1\,s for the tree. The gain of about two points of Macro-F1 over the reference thus costs roughly 600 times the training time.
+
+Inference is cheap for every model: scoring all 9{,}758 validation rows takes about 0.01\,s for the tree and Categorical NB, 0.06\,s for Gradient Boosting, 0.10\,s for the forest and 0.44\,s for AdaBoost. The ranking differs from training. AdaBoost is the slowest at prediction although Gradient Boosting has as many trees (1{,}600), because scikit-learn's AdaBoost calls each of its 1{,}600 stumps separately, whereas the trees of Gradient Boosting are evaluated in one compiled loop. For a screening application with a moderate number of applications, prediction cost is therefore negligible for all candidates, and the cost differences lie in training.
+
+Built-in and permutation importances agree well for the single tree (Spearman 0.98) and reasonably for the forest and Gradient Boosting (0.92), but poorly for AdaBoost (0.63) (\cref{tab:q4-importance,tab:q4-importance-ranks,tab:q4-importance-spearman}). Two cases show how built-in importance can mislead.
+\begin{enumerate}
+\item \textbf{High-cardinality features.} AdaBoost ranks \texttt{native\_country} fourth by built-in importance (0.12), but permuting it on the validation part leaves Macro-F1 practically unchanged (rank 12). Impurity importance is computed on the training data and rewards features that offer many possible splits. \texttt{native\_country} has 41 levels (40 countries and Missing), so many splits on small groups reduce training impurity without helping on new data \citep{strobl2007bias}. \texttt{capital\_loss} is similarly ranked second by built-in importance but sixth by permutation importance.
+\item \textbf{Correlated features.} In the forest, \texttt{relationship} is fifth by built-in importance (0.078) but only eighth by permutation importance (0.008). \texttt{relationship} largely duplicates \texttt{marital\_status} and \texttt{sex} (Husband/Wife). The trees use it for splits and so credit it with impurity reduction, but when it is permuted the model recovers the same information from \texttt{marital\_status}, and the score barely changes. A similar redundancy is the likely reason why \texttt{marital\_status} has a permutation importance of only 0.009 for Categorical NB, against 0.07--0.12 for the trees: NB also uses \texttt{relationship}, which carries the same signal.
+\end{enumerate}
+Neither measure gives the importance of a feature for income itself. Built-in importance describes how the model was built on the training data; permutation importance describes how much this particular model relies on a feature, given the other features.
+
+\subsection{Q5a: cross-validation comparison of the frozen candidates}\label{sec:res-q5a}
+\begin{table}[H]
+\centering\small
+\caption{The seven frozen candidates and their hyperparameters (from Q2 and Q4).}\label{tab:q5-candidates}
+\inputtable{q5_candidates}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Frozen candidates: 5-fold CV Macro-F1 per fold, mean and standard deviation (training part).}\label{tab:q5a}
+\inputtable{q5a_cv}
+\end{table}
+
+\Cref{tab:q5a} reports the seven frozen candidates on the same five folds. Gradient Boosting has the highest mean (0.8133 $\pm$ 0.0052) and is first in every fold. AdaBoost (0.7981), Categorical NB (0.7975) and the Random Forest (0.7973) follow within 0.001 of each other and exchange ranks 2--4 between folds; their differences are much smaller than their fold standard deviations, so cross-validation alone cannot separate them. The tree (0.7901), $k$-NN (0.7846) and LR (0.7808) are always fifth, sixth and seventh. Categorical NB is the most stable model (standard deviation 0.0013), and Gradient Boosting and the forest are the least stable (about 0.005). Fold-to-fold variation therefore matters in the middle of the ranking but not at its ends. These means are slightly optimistic, because the same folds were used to choose the hyperparameters, and the bias is probably larger for models with larger grids (for example 384 tree configurations against 12 for LR).

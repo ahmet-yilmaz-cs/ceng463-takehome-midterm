@@ -1,0 +1,42 @@
+\section{Introduction, Research Questions, and Datasets}\label{sec:intro}
+
+\subsection{Motivation and research questions}
+This report documents a complete supervised-learning workflow on two public tabular datasets: the Adult census data for binary classification (Q1, Q2, Q4, Q5) and the Ames Housing data for regression (Q3). The emphasis is not on reaching the highest possible score but on obtaining scores that can be trusted. Every preprocessing step is fitted on training data only, hyperparameters are chosen by cross-validation on the training part, the validation part is used for diagnostics, and the test part is used for evaluation exactly once, at the end. Decision rules that could be bent towards a preferred outcome (the reference model for Q4, the sample of errors studied in Q2e, and the Q5 selection weights, the latter before the robustness, bootstrap and test results) were fixed in code before the corresponding results were seen. The study is organised around five research questions:
+\begin{enumerate}[label=\textbf{RQ\arabic*.},leftmargin=*]
+\item Which data problems and protocol mistakes would invalidate results on Adult even when the code runs, and how large is their effect? (Q1)
+\item How do simple classifiers (logistic regression, naive Bayes, $k$-NN) compare under a common tuning protocol, and which metric describes their behaviour on an imbalanced target? (Q2)
+\item How do model complexity and regularisation shape the bias--variance trade-off when predicting house prices? (Q3)
+\item What do single trees, bagging and boosting gain over the best classical classifier, and how reliable are their feature importances? (Q4)
+\item Which model should be deployed when performance, robustness, interpretability and cost are weighed for a stated use case, and how certain is that choice? (Q5)
+\end{enumerate}
+Models are selected by Macro-F1 on Adult, because the positive class is a minority and accuracy would reward ignoring it, and by RMSE in dollars on Ames. \Cref{tab:question-map} shows where each exam sub-question is answered.
+
+\subsection{Datasets}
+
+\paragraph{Adult (Census Income) \q{Q1a}.}
+The Adult dataset \citep{becker1996adult} is an extract of the 1994 US Census. Merging the official files \texttt{adult.data} and \texttt{adult.test} gives 48{,}842 records with 14 features: six numeric (\texttt{age}, \texttt{fnlwgt}, \texttt{education\_num}, \texttt{capital\_gain}, \texttt{capital\_loss}, \texttt{hours\_per\_week}) and eight categorical (\texttt{workclass}, \texttt{education}, \texttt{marital\_status}, \texttt{occupation}, \texttt{relationship}, \texttt{race}, \texttt{sex}, \texttt{native\_country}). The target is whether annual income exceeds \$50K; about 76\% of the records are \texttt{<=50K} and 24\% \texttt{>50K}. Missing values are coded as ``?'' and occur in \texttt{workclass}, \texttt{occupation} and \texttt{native\_country}. The labels in \texttt{adult.test} end with a full stop, which was removed before merging. The dataset combines class imbalance, missing values, mostly categorical inputs and several documented quirks, which makes it a good test case for the audit and leakage controls of Q1.
+
+\paragraph{Ames Housing \q{Q3a}.}
+The Ames Housing dataset \citep{decock2011ames} records 2{,}930 residential property sales in Ames, Iowa, between 2006 and 2010. After removing the identifiers \texttt{PID} and \texttt{Order}, 79 explanatory variables remain: 35 numeric and 44 categorical (\texttt{MS SubClass} is a numeric code for the dwelling type and is treated as nominal). The target is the sale price in dollars. Its many correlated predictors, missing values with two different meanings and a few extreme houses make it well suited to the regularisation and residual analyses of Q3.
+
+\begin{table}[H]
+\centering\small
+\caption{Where each exam sub-question is answered.}\label{tab:question-map}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Question & Topic & Sections \\
+\midrule
+Q1a--e & Data audit, split, pipeline, leakage, protocol & \cref{sec:data}, \cref{sec:methods} \\
+Q2a--b & Classifiers and tuning & \cref{sec:methods}, \cref{sec:setup}, \cref{sec:res-q2} \\
+Q2c--d & Metrics and class imbalance & \cref{sec:res-q2} \\
+Q2e   & Error analysis & \cref{sec:err-q2} \\
+Q3a   & Ames audit and partitions & \cref{sec:data-ames} \\
+Q3b--d & Regression models, complexity, regularisation & \cref{sec:res-q3} \\
+Q3e   & Regression metrics and residuals & \cref{sec:res-q3}, \cref{sec:err-q3} \\
+Q4a--e & Trees, bagging, boosting, importance & \cref{sec:res-q4} \\
+Q5a   & Cross-validation comparison & \cref{sec:res-q5a} \\
+Q5b--c & Robustness and bootstrap uncertainty & \cref{sec:robust}, \cref{sec:bootstrap} \\
+Q5d--e & Multi-criteria selection, test evaluation and limitations & \cref{sec:limitations}, \cref{sec:final} \\
+\bottomrule
+\end{tabular}
+\end{table}
