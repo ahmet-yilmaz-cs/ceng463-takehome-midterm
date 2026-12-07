@@ -1,0 +1,8 @@
+category,check,finding
+Missing values,"genuinely missing (empty cells), all rows",Lot Frontage 490; Garage Yr Blt 159; Mas Vnr Area 23; Mas Vnr Type 23; Bsmt Exposure 4; Garage Finish 2; BsmtFin Type 2 2; Bsmt Full Bath 2; Bsmt Half Bath 2; Bsmt Cond 1; Garage Qual 1; Electrical 1; BsmtFin Type 1 1; Garage Area 1; Bsmt Qual 1; Garage Cars 1; Total Bsmt SF 1; Bsmt Unf SF 1; BsmtFin SF 2 1; BsmtFin SF 1 1; Garage Cond 1
+Missing values,"""NA"" = feature absent, kept as the category ""None""","14 columns, e.g. Pool QC 2917, Misc Feature 2824, Alley 2732"
+Outliers (rule),"Gr Liv Area > 4000 sq ft (data documentation, label-free)",5 houses removed before the split
+Target,skewness (training part),SalePrice 1.55; log(SalePrice) -0.17
+Correlation,highest |r| with log price (training part),"Overall Qual 0.818, Gr Liv Area 0.699, Garage Cars 0.654"
+Correlation,predictor pairs with |r| >= 0.8 (training part),Year Built / Garage Yr Blt 0.829; Garage Cars / Garage Area 0.889
+Outliers (target),log price outside the 1.5 IQR fences (training part),"12 below, 14 above (of 1755)"

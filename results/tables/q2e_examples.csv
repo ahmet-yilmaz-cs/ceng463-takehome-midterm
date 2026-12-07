@@ -1,0 +1,15 @@
+row,selection,p_>50K,age,education_num,capital_gain,capital_loss,hours_per_week,has_missing,rare_category
+7741,confident FN,6.280279899799205e-09,19,4,0,0,60,False,False
+42969,confident FN,1.1156238662619567e-06,22,10,0,0,15,True,False
+46096,confident FN,3.1394718989088304e-06,34,10,0,0,86,False,False
+28002,confident FN,9.30749347018741e-06,32,3,0,0,40,False,True
+28730,confident FN,1.442009366973925e-05,55,10,0,2258,62,False,False
+16520,confident FP,0.9992984755811318,61,14,3103,0,50,False,False
+16525,confident FP,0.9989737665123933,44,16,0,0,60,False,False
+14041,confident FP,0.9989172602750783,50,15,0,0,40,False,False
+5123,confident FP,0.9986997918068099,28,14,0,1902,55,False,False
+24397,confident FP,0.9983594338294134,42,13,0,1485,60,False,False
+23619,borderline FN,0.4996815341535431,35,9,0,0,40,False,False
+5027,borderline FN,0.4982334386833391,33,10,0,0,40,False,False
+19867,borderline FP,0.5009210440282905,32,9,0,0,40,False,False
+32385,borderline FP,0.5009210440282905,32,9,0,0,40,False,False

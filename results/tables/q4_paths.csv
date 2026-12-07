@@ -1,0 +1,9 @@
+leaf,rule,predicted,train_rows,train_share_>50K,val_rows,val_share_>50K
+3,marital_status != Married-civ-spouse AND capital_gain <= 7055.5 AND education_num <= 13.5,<=50K,14684,0.03806864614546445,4955,0.03511604439959637
+10,marital_status == Married-civ-spouse AND education_num <= 12.5 AND capital_gain <= 5095.5,<=50K,9060,0.2977924944812362,2934,0.3057259713701431
+13,marital_status == Married-civ-spouse AND education_num > 12.5 AND capital_gain <= 5095.5,>50K,3382,0.6655824955647546,1095,0.6593607305936073
+4,marital_status != Married-civ-spouse AND capital_gain <= 7055.5 AND education_num > 13.5,<=50K,838,0.2541766109785203,297,0.24579124579124578
+14,marital_status == Married-civ-spouse AND education_num > 12.5 AND capital_gain > 5095.5,>50K,585,0.9965811965811966,219,0.9954337899543378
+11,marital_status == Married-civ-spouse AND education_num <= 12.5 AND capital_gain > 5095.5,>50K,455,0.9824175824175824,164,0.9817073170731707
+7,marital_status != Married-civ-spouse AND capital_gain > 7055.5 AND age > 20.5,>50K,267,0.9662921348314607,93,0.978494623655914
+6,marital_status != Married-civ-spouse AND capital_gain > 7055.5 AND age <= 20.5,<=50K,3,0.0,1,0.0

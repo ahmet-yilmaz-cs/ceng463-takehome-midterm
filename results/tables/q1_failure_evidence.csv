@@ -1,0 +1,8 @@
+failure mode,where,evidence
+Duplicate rows across partitions,Q1a,23 rows of the official adult.test also appear in adult.data
+Target-derived feature / target leakage,Q1d,Macro-F1 0.7784 (valid) vs 0.8997 (INVALID)
+Preprocessing / selection fitted outside CV,Q1d,Mean difference -0.00032 on this data
+Unstratified split on small data,Q1b,n=200: largest class-share deviation 24.0 pp (random) vs 1.5 pp (stratified)
+Result depends on an unfixed split seed,Q1e,"Macro-F1 range over 20 seeds: Decision Tree 0.0145, Logistic Regression 0.0162, k-NN (k=5) 0.0170"
+Unknown category at prediction time,Q1c,Holand-Netherlands occurs only in validation; handled by handle_unknown='ignore'
+Non-converged optimiser,Q1c,Unscaled logistic regression: 5 of 5 folds did not converge

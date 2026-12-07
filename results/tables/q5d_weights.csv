@@ -1,0 +1,6 @@
+criterion,measured_as,weight
+performance,Q5a mean 5-fold CV Macro-F1 on the training part,0.35
+robustness,Q5b mean validation Macro-F1 over the three corrupted severities divided by the clean validation Macro-F1,0.2
+interpretability,fixed score 1-5 (INTERPRETABILITY below),0.25
+cost,"log10 of (training time on the training part + prediction time on the validation part), seconds, one CPU core",0.1
+complexity,"fixed implementation simplicity score 1-5, 5 = simplest (COMPLEXITY below)",0.1

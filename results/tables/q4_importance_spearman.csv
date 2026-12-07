@@ -1,0 +1,5 @@
+model,spearman_rank_correlation
+Decision Tree,0.9790209790209792
+Random Forest,0.9230769230769231
+AdaBoost,0.6293706293706295
+Gradient Boosting,0.9230769230769231

@@ -1,0 +1,8 @@
+model,interpretability,interpretability_reason,complexity,complexity_reason
+Gradient Boosting,1,1600 depth-3 trees with feature interactions,3,interacting settings and the longest training
+AdaBoost,2,weighted sum of 1600 stumps,4,"standard ensemble, two settings"
+Categorical NB,4,additive per-feature log-likelihood contributions (as in Q2e),3,needs the custom binning / unseen-category preprocessor
+Random Forest,2,200 trees; explained only through importances,4,"standard ensemble, few settings"
+Decision Tree,3,"readable rules, but depth 15 gives many long paths",4,"single standard model, four hyperparameters"
+k-NN,2,"only local explanations by similar training rows, no global model",4,"simple, but the whole training set must be stored and searched"
+Logistic Regression,4,"one coefficient per (one-hot) feature, global and additive",5,"standard pipeline, two hyperparameters"

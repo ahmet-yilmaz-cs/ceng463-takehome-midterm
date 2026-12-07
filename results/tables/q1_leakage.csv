@@ -1,0 +1,6 @@
+experiment,procedure,cv_macro_f1_mean,cv_macro_f1_std,val_macro_f1
+1: scaling + SelectKBest,VALID: fitted inside each training fold,0.7693872872036049,0.005795119337553661,
+1: scaling + SelectKBest,INVALID: fitted on all training rows first,0.7690662424905208,0.005587383476534206,
+2: target-derived feature,no key feature (reference),0.7804626370676845,0.0035806976235099233,0.7838058376192143
+2: target-derived feature,VALID: TargetEncoder in pipeline,0.7783663922992149,0.0027624605002637154,0.7834426207689358
+2: target-derived feature,INVALID: key mean from all rows,0.8996570496582852,0.002835346211606975,0.8938141253959115

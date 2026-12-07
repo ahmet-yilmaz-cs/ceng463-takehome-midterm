@@ -1,0 +1,15 @@
+row,workclass,marital_status,occupation,relationship,race,sex,native_country
+7741,Private,Never-married,Other-service,Not-in-family,White,Male,United-States
+42969,,Never-married,,Own-child,White,Male,
+46096,Private,Never-married,Machine-op-inspct,Own-child,White,Male,United-States
+28002,Private,Married-civ-spouse,Machine-op-inspct,Wife,Asian-Pac-Islander,Female,Laos
+28730,Private,Widowed,Farming-fishing,Not-in-family,White,Male,United-States
+16520,Private,Married-civ-spouse,Sales,Husband,White,Male,United-States
+16525,Self-emp-inc,Married-civ-spouse,Prof-specialty,Husband,White,Male,United-States
+14041,Self-emp-inc,Married-civ-spouse,Prof-specialty,Husband,Asian-Pac-Islander,Male,India
+5123,Local-gov,Married-civ-spouse,Prof-specialty,Wife,White,Female,United-States
+24397,Private,Married-civ-spouse,Exec-managerial,Husband,White,Male,United-States
+23619,Private,Married-civ-spouse,Craft-repair,Husband,White,Male,United-States
+5027,Federal-gov,Married-civ-spouse,Exec-managerial,Wife,Black,Female,United-States
+19867,Private,Married-civ-spouse,Craft-repair,Husband,White,Male,United-States
+32385,Private,Married-civ-spouse,Craft-repair,Husband,White,Male,United-States

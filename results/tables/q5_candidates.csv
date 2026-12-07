@@ -1,0 +1,8 @@
+candidate,source,frozen_hyperparameters
+Logistic Regression,Q2,"C=10, class_weight=None"
+Categorical NB,Q2,"alpha=0.001, n_bins=None"
+k-NN,Q2,"n_neighbors=15, weights=uniform, numeric=none"
+Decision Tree,Q4,"ccp_alpha=0.0001, criterion=gini, max_depth=15, min_samples_leaf=1"
+Random Forest,Q4,"max_depth=16, max_features=0.5"
+AdaBoost,Q4,"learning_rate=1.5, n_estimators=1600"
+Gradient Boosting,Q4,"learning_rate=0.05, n_estimators=1600"

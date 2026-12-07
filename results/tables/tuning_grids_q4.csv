@@ -1,0 +1,11 @@
+model,hyperparameter,values,selected
+Decision Tree,criterion,"gini, entropy",gini
+Decision Tree,max_depth,"4, 6, 8, 10, 12, 15, 20, None",15
+Decision Tree,min_samples_leaf,"1, 5, 10, 20, 50, 100",1
+Decision Tree,ccp_alpha,"0.0, 0.0001, 0.0003, 0.001",0.0001
+Random Forest,max_depth,"8, 12, 16, 20, None",16
+Random Forest,max_features,"sqrt, 0.25, 0.5",0.5
+AdaBoost,n_estimators,"50, 100, 200, 400, 800, 1600",1600
+AdaBoost,learning_rate,"0.05, 0.1, 0.5, 1.0, 1.5, 2.0",1.5
+Gradient Boosting,n_estimators,"100, 200, 400, 800, 1600",1600
+Gradient Boosting,learning_rate,"0.05, 0.1, 0.2",0.05

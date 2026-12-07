@@ -1,0 +1,8 @@
+model,performance,robustness,interpretability,cost,complexity,weighted_score
+Logistic Regression,0.0,1.0,1.0,0.885,1.0,0.6385
+Categorical NB,0.515,0.331,1.0,1.0,0.0,0.5962
+Decision Tree,0.286,0.504,0.667,0.874,0.5,0.5048
+AdaBoost,0.533,0.65,0.333,0.127,0.5,0.4627
+Random Forest,0.508,0.6,0.333,0.287,0.5,0.4596
+Gradient Boosting,1.0,0.208,0.0,0.0,0.0,0.3917
+k-NN,0.117,0.0,0.333,0.615,0.5,0.2357

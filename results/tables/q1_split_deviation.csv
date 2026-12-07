@@ -1,0 +1,7 @@
+method,part,mean,std,max
+random,test,0.331,0.23,1.263
+random,train,0.138,0.101,0.443
+random,val,0.323,0.24,1.053
+stratified,test,0.002,0.0,0.002
+stratified,train,0.001,0.0,0.001
+stratified,val,0.002,0.0,0.002

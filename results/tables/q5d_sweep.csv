@@ -1,0 +1,14 @@
+weight value,performance,robustness,interpretability,cost,complexity
+0.00,Logistic Regression,Categorical NB,Gradient Boosting,Logistic Regression,Categorical NB
+0.05,Logistic Regression,Categorical NB,Logistic Regression,Logistic Regression,Categorical NB
+0.10,Logistic Regression,Categorical NB,Logistic Regression,Logistic Regression *,Logistic Regression *
+0.15,Logistic Regression,Logistic Regression,Logistic Regression,Logistic Regression,Logistic Regression
+0.20,Logistic Regression,Logistic Regression *,Logistic Regression,Logistic Regression,Logistic Regression
+0.25,Logistic Regression,Logistic Regression,Logistic Regression *,Logistic Regression,Logistic Regression
+0.30,Logistic Regression,Logistic Regression,Logistic Regression,Logistic Regression,Logistic Regression
+0.35,Logistic Regression *,Logistic Regression,Logistic Regression,Categorical NB,Logistic Regression
+0.40,Categorical NB,Logistic Regression,Logistic Regression,Categorical NB,Logistic Regression
+0.45,Categorical NB,Logistic Regression,Logistic Regression,Categorical NB,Logistic Regression
+0.50,Categorical NB,Logistic Regression,Logistic Regression,Categorical NB,Logistic Regression
+0.55,Gradient Boosting,Logistic Regression,Logistic Regression,Categorical NB,Logistic Regression
+0.60,Gradient Boosting,Logistic Regression,Logistic Regression,Categorical NB,Logistic Regression

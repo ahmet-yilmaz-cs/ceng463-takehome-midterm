@@ -1,0 +1,7 @@
+model,numeric scaling,cv_macro_f1_mean,cv_macro_f1_std,folds_not_converged
+Logistic Regression,True,0.7805,0.0036,0
+Logistic Regression,False,0.7805,0.0033,5
+k-NN (k=5),True,0.7623,0.0068,0
+k-NN (k=5),False,0.7794,0.0025,0
+Decision Tree,True,0.743,0.0035,0
+Decision Tree,False,0.7432,0.0039,0
